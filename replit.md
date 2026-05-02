@@ -1,27 +1,96 @@
-# Workspace
+# CrewCredits
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+GitHub for VFX/Film Artists — invite-only platform where artists claim granular film credits. Cinema dark mode, JWT auth, scrolling theater view.
+
+**pnpm workspace monorepo** using TypeScript.
 
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces
 - **Node.js version**: 24
 - **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
+- **Frontend**: React + Vite (artifact: `crewcredits`, path `/`)
+- **Backend**: Express 5 (artifact: `api-server`, path `/api`)
 - **Database**: PostgreSQL + Drizzle ORM
+- **Auth**: JWT (jsonwebtoken) + bcryptjs — token stored in localStorage as `crewcredits_token`
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **API codegen**: Orval (from OpenAPI spec in `lib/api-spec/openapi.yaml`)
+- **Build**: esbuild
+
+## Architecture
+
+```
+artifacts/
+  api-server/        — Express 5 API, port 8080, served at /api
+  crewcredits/       — React+Vite frontend, port 24482, served at /
+lib/
+  db/                — Drizzle schema + migrations (users, projects, credits, invites, relations)
+  api-spec/          — OpenAPI spec source of truth
+  api-zod/           — Generated Zod schemas from OpenAPI
+  api-client-react/  — Generated React Query hooks + custom-fetch with JWT injection
+scripts/
+  src/seed.ts        — Database seed script
+```
+
+## Key Features
+
+- **Home feed** — verified credits activity stream with platform stats sidebar
+- **Explore** — searchable grid of projects and artists (tabbed)
+- **Theater view** (`/projects/:id`) — cinematic scrolling credits, fullscreen black, gold dept headers, pause on hover
+- **Artist profile** (`/profile/:id`) — bio, specialty, verified/pending credits listed
+- **Dashboard** (`/dashboard`) — submit credit claims, generate invite codes
+- **Admin panel** (`/admin`) — approve/reject pending credit claims
+- **Auth** — login, invite-gated registration (2-step: validate code → create profile)
+
+## Auth Flow
+
+- JWT stored in `localStorage` as `crewcredits_token`
+- `AuthContext` fetches `/api/auth/me` on mount to restore session
+- `custom-fetch.ts` reads token from localStorage automatically for all API calls
+- Registration requires a valid invite code (invite-only beta)
+
+## Database
+
+- `users` — artists with specialty, bio, verified/admin flags
+- `projects` — films with title, studio, genre, releaseYear
+- `credits` — junction table: user+project with department, role, contribution, status (pending/verified/rejected)
+- `invites` — invite codes with sender, status, usedAt
+
+## Seed Accounts
+
+- **Admin**: `admin@crewcredits.com` / `admin123`
+- **Artist**: `maya@crewcredits.com` / `password123`
+- **Invite code**: `WELCOME2024`
 
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas
+- `pnpm --filter @workspace/db run push` — push DB schema changes
+- `pnpm --filter @workspace/scripts run seed` — seed database
 
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+## Routes (API server, prefix /api)
+
+- `POST /api/auth/register` — invite-gated registration
+- `POST /api/auth/login` — returns JWT + user
+- `GET /api/auth/me` — current user (requires Bearer token)
+- `GET /api/users` — list/search artists
+- `GET /api/users/:id` — artist profile with credits
+- `GET /api/users/:id/credits` — artist's credits with project info
+- `PATCH /api/users/me/profile` — update own profile
+- `GET /api/projects` — list/search projects
+- `GET /api/projects/featured` — top 6 projects with ratings
+- `GET /api/projects/:id` — project with all credits
+- `POST /api/projects` — create project (auth)
+- `GET /api/credits` — list credits (auth, filterable by status)
+- `POST /api/credits` — submit credit claim (auth)
+- `POST /api/credits/:id/approve` — approve credit (admin)
+- `POST /api/credits/:id/reject` — reject credit (admin)
+- `GET /api/invites` — my invite codes (auth)
+- `POST /api/invites` — generate invite code (auth)
+- `POST /api/invites/validate` — validate invite code (public)
+- `GET /api/feed` — recent verified credits
+- `GET /api/stats` — platform stats
+- `GET /api/connections/recommended` — recommended artists

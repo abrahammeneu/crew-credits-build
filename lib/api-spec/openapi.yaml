@@ -3,20 +3,29 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CrewCredits API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User profiles
+  - name: projects
+    description: Film/TV projects
+  - name: credits
+    description: Artist credits
+  - name: invites
+    description: Invite codes
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,456 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Auth
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user (invite-only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # Users
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List/search users
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: specialty
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserWithCredits"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/{id}/credits:
+    get:
+      operationId: getUserCredits
+      tags: [users]
+      summary: Get all credits for a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User credits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CreditWithProject"
+
+  /users/me/profile:
+    patch:
+      operationId: updateMyProfile
+      tags: [users]
+      summary: Update authenticated user's profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # Projects
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List/search projects
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a new project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectBody"
+      responses:
+        "201":
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /projects/featured:
+    get:
+      operationId: listFeaturedProjects
+      tags: [projects]
+      summary: Get featured projects (with rating summary)
+      responses:
+        "200":
+          description: Featured projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeaturedProject"
+
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get a project with its credits
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project with credits
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectWithCredits"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # Credits
+  /credits:
+    get:
+      operationId: listCredits
+      tags: [credits]
+      summary: List credits (admin/pending)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, verified, rejected]
+      responses:
+        "200":
+          description: List of credits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CreditWithDetails"
+    post:
+      operationId: createCredit
+      tags: [credits]
+      summary: Submit a credit claim
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCreditBody"
+      responses:
+        "201":
+          description: Credit submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Credit"
+
+  /credits/{id}:
+    get:
+      operationId: getCredit
+      tags: [credits]
+      summary: Get a credit by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Credit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreditWithDetails"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /credits/{id}/approve:
+    post:
+      operationId: approveCredit
+      tags: [credits]
+      summary: Approve a pending credit (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Credit approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Credit"
+
+  /credits/{id}/reject:
+    post:
+      operationId: rejectCredit
+      tags: [credits]
+      summary: Reject a pending credit (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Credit rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Credit"
+
+  # Invites
+  /invites:
+    get:
+      operationId: listMyInvites
+      tags: [invites]
+      summary: List current user's invite codes
+      responses:
+        "200":
+          description: List of invites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invite"
+    post:
+      operationId: createInvite
+      tags: [invites]
+      summary: Generate a new invite code
+      responses:
+        "201":
+          description: Invite created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invite"
+
+  /invites/validate:
+    post:
+      operationId: validateInvite
+      tags: [invites]
+      summary: Validate an invite code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateInviteBody"
+      responses:
+        "200":
+          description: Invite is valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Invalid invite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # Feed / dashboard
+  /feed:
+    get:
+      operationId: getFeed
+      tags: [users]
+      summary: Get activity feed (recent verified credits)
+      responses:
+        "200":
+          description: Feed items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeedItem"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [users]
+      summary: Get platform stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
+  /connections/recommended:
+    get:
+      operationId: getRecommendedConnections
+      tags: [users]
+      summary: Get recommended connections for current user
+      responses:
+        "200":
+          description: Recommended users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +493,508 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    # Auth
+    RegisterBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+        specialty:
+          type: string
+        inviteCode:
+          type: string
+      required:
+        - email
+        - password
+        - name
+        - inviteCode
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+        - token
+
+    ValidateInviteBody:
+      type: object
+      properties:
+        code:
+          type: string
+      required:
+        - code
+
+    # User
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        bio:
+          type: ["string", "null"]
+        specialty:
+          type: ["string", "null"]
+        profileImage:
+          type: ["string", "null"]
+        isVerified:
+          type: boolean
+        isAdmin:
+          type: boolean
+        creditCount:
+          type: integer
+        followerCount:
+          type: integer
+        followingCount:
+          type: integer
+        location:
+          type: ["string", "null"]
+        websiteUrl:
+          type: ["string", "null"]
+        linkedinUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - email
+        - name
+        - isVerified
+        - isAdmin
+        - creditCount
+        - followerCount
+        - followingCount
+        - createdAt
+
+    UserWithCredits:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        bio:
+          type: ["string", "null"]
+        specialty:
+          type: ["string", "null"]
+        profileImage:
+          type: ["string", "null"]
+        isVerified:
+          type: boolean
+        isAdmin:
+          type: boolean
+        creditCount:
+          type: integer
+        followerCount:
+          type: integer
+        followingCount:
+          type: integer
+        location:
+          type: ["string", "null"]
+        websiteUrl:
+          type: ["string", "null"]
+        linkedinUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        credits:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreditWithProject"
+      required:
+        - id
+        - email
+        - name
+        - isVerified
+        - isAdmin
+        - creditCount
+        - followerCount
+        - followingCount
+        - createdAt
+        - credits
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        bio:
+          type: string
+        specialty:
+          type: string
+        location:
+          type: string
+        websiteUrl:
+          type: string
+        linkedinUrl:
+          type: string
+
+    # Project
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        releaseYear:
+          type: ["integer", "null"]
+        studio:
+          type: ["string", "null"]
+        posterImage:
+          type: ["string", "null"]
+        genre:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        creditCount:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - creditCount
+        - createdAt
+
+    FeaturedProject:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        releaseYear:
+          type: ["integer", "null"]
+        studio:
+          type: ["string", "null"]
+        posterImage:
+          type: ["string", "null"]
+        genre:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        creditCount:
+          type: integer
+        createdAt:
+          type: string
+        rating:
+          type: number
+      required:
+        - id
+        - title
+        - creditCount
+        - createdAt
+        - rating
+
+    ProjectWithCredits:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        releaseYear:
+          type: ["integer", "null"]
+        studio:
+          type: ["string", "null"]
+        posterImage:
+          type: ["string", "null"]
+        genre:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        creditCount:
+          type: integer
+        createdAt:
+          type: string
+        credits:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreditWithUser"
+      required:
+        - id
+        - title
+        - creditCount
+        - createdAt
+        - credits
+
+    CreateProjectBody:
+      type: object
+      properties:
+        title:
+          type: string
+        releaseYear:
+          type: integer
+        studio:
+          type: string
+        posterImage:
+          type: string
+        genre:
+          type: string
+        description:
+          type: string
+      required:
+        - title
+
+    # Credits
+    Credit:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        projectId:
+          type: integer
+        department:
+          type: string
+        role:
+          type: string
+        specificContribution:
+          type: ["string", "null"]
+        verificationStatus:
+          type: string
+          enum: [pending, verified, rejected]
+        createdAt:
+          type: string
+      required:
+        - id
+        - userId
+        - projectId
+        - department
+        - role
+        - verificationStatus
+        - createdAt
+
+    CreditWithProject:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        projectId:
+          type: integer
+        department:
+          type: string
+        role:
+          type: string
+        specificContribution:
+          type: ["string", "null"]
+        verificationStatus:
+          type: string
+          enum: [pending, verified, rejected]
+        createdAt:
+          type: string
+        project:
+          $ref: "#/components/schemas/Project"
+      required:
+        - id
+        - userId
+        - projectId
+        - department
+        - role
+        - verificationStatus
+        - createdAt
+        - project
+
+    CreditWithUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        projectId:
+          type: integer
+        department:
+          type: string
+        role:
+          type: string
+        specificContribution:
+          type: ["string", "null"]
+        verificationStatus:
+          type: string
+          enum: [pending, verified, rejected]
+        createdAt:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - id
+        - userId
+        - projectId
+        - department
+        - role
+        - verificationStatus
+        - createdAt
+        - user
+
+    CreditWithDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        projectId:
+          type: integer
+        department:
+          type: string
+        role:
+          type: string
+        specificContribution:
+          type: ["string", "null"]
+        verificationStatus:
+          type: string
+          enum: [pending, verified, rejected]
+        createdAt:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+        project:
+          $ref: "#/components/schemas/Project"
+      required:
+        - id
+        - userId
+        - projectId
+        - department
+        - role
+        - verificationStatus
+        - createdAt
+        - user
+        - project
+
+    CreateCreditBody:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        department:
+          type: string
+        role:
+          type: string
+        specificContribution:
+          type: string
+      required:
+        - projectId
+        - department
+        - role
+
+    # Invites
+    Invite:
+      type: object
+      properties:
+        id:
+          type: integer
+        inviteCode:
+          type: string
+        senderId:
+          type: integer
+        status:
+          type: string
+          enum: [pending, used]
+        createdAt:
+          type: string
+        usedAt:
+          type: ["string", "null"]
+      required:
+        - id
+        - inviteCode
+        - senderId
+        - status
+        - createdAt
+
+    # Feed
+    FeedItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        projectId:
+          type: integer
+        department:
+          type: string
+        role:
+          type: string
+        specificContribution:
+          type: ["string", "null"]
+        verificationStatus:
+          type: string
+          enum: [pending, verified, rejected]
+        createdAt:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+        project:
+          $ref: "#/components/schemas/Project"
+      required:
+        - id
+        - userId
+        - projectId
+        - department
+        - role
+        - verificationStatus
+        - createdAt
+        - user
+        - project
+
+    PlatformStats:
+      type: object
+      properties:
+        totalArtists:
+          type: integer
+        totalProjects:
+          type: integer
+        totalCredits:
+          type: integer
+        verifiedCredits:
+          type: integer
+      required:
+        - totalArtists
+        - totalProjects
+        - totalCredits
+        - verifiedCredits

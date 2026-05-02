@@ -1,0 +1,32 @@
+import { relations } from "drizzle-orm";
+import { usersTable } from "./users";
+import { projectsTable } from "./projects";
+import { creditsTable } from "./credits";
+import { invitesTable } from "./invites";
+
+export const usersRelations = relations(usersTable, ({ many }) => ({
+  credits: many(creditsTable),
+  invitesSent: many(invitesTable),
+}));
+
+export const projectsRelations = relations(projectsTable, ({ many }) => ({
+  credits: many(creditsTable),
+}));
+
+export const creditsRelations = relations(creditsTable, ({ one }) => ({
+  user: one(usersTable, {
+    fields: [creditsTable.userId],
+    references: [usersTable.id],
+  }),
+  project: one(projectsTable, {
+    fields: [creditsTable.projectId],
+    references: [projectsTable.id],
+  }),
+}));
+
+export const invitesRelations = relations(invitesTable, ({ one }) => ({
+  sender: one(usersTable, {
+    fields: [invitesTable.senderId],
+    references: [usersTable.id],
+  }),
+}));
