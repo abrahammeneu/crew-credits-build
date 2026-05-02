@@ -57,6 +57,9 @@ scripts/
 - `projects` — films with title, studio, genre, releaseYear
 - `credits` — junction table: user+project with department, role, contribution, status (pending/verified/rejected)
 - `invites` — invite codes with sender, status, usedAt
+- `portfolio_items` — artist portfolio works: images, videos, breakdowns, personal; linked to project + character
+- `characters` — per-project character library (name, role, species, description)
+- `global_tags` — platform-wide tag autocomplete (name, category)
 
 ## Seed Accounts
 
@@ -94,3 +97,11 @@ scripts/
 - `GET /api/feed` — recent verified credits
 - `GET /api/stats` — platform stats
 - `GET /api/connections/recommended` — recommended artists
+- `GET /api/users/:id/portfolio` — artist's portfolio items (with project + character)
+- `POST /api/portfolio` — create portfolio item (auth); accepts title, type, category, mediaUrl, projectId, characterId, tags, isFeatured
+- `PATCH /api/portfolio/:id` — update portfolio item (auth, owner only)
+- `DELETE /api/portfolio/:id` — delete portfolio item (auth, owner only)
+- `GET /api/projects/:id/characters` — character list for a project
+- `GET /api/tags/suggest?q=` — tag autocomplete from global_tags
+- `POST /api/tags` — create a new global tag (auth)
+- `POST /api/upload` — multipart file upload; saves to public/uploads/; returns { urls: ["/api/uploads/..."] }

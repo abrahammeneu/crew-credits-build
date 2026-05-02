@@ -551,6 +551,41 @@ export const GetStatsResponse = zod.object({
 });
 
 /**
+ * @summary Get characters for a project
+ */
+export const GetProjectCharactersParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProjectCharactersResponseItem = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  name: zod.string(),
+  role: zod.string().nullish(),
+  species: zod.string().nullish(),
+  description: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+});
+export const GetProjectCharactersResponse = zod.array(
+  GetProjectCharactersResponseItem,
+);
+
+/**
+ * @summary Autocomplete tag suggestions
+ */
+export const SuggestTagsQueryParams = zod.object({
+  q: zod.coerce.string().optional(),
+});
+
+export const SuggestTagsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  category: zod.string().nullish(),
+  usageCount: zod.number(),
+});
+export const SuggestTagsResponse = zod.array(SuggestTagsResponseItem);
+
+/**
  * @summary Get a user's portfolio items
  */
 export const GetUserPortfolioParams = zod.object({

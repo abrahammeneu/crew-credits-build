@@ -276,6 +276,28 @@ export interface Invite {
   usedAt?: string | null;
 }
 
+export interface Character {
+  id: number;
+  projectId: number;
+  name: string;
+  /** @nullable */
+  role?: string | null;
+  /** @nullable */
+  species?: string | null;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
+}
+
+export interface TagSuggestion {
+  id: number;
+  name: string;
+  /** @nullable */
+  category?: string | null;
+  usageCount: number;
+}
+
 export interface PortfolioProject {
   id: number;
   title: string;
@@ -417,3 +439,7 @@ export const ListCreditsStatus = {
   verified: "verified",
   rejected: "rejected",
 } as const;
+
+export type SuggestTagsParams = {
+  q?: string;
+};

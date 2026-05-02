@@ -2,17 +2,18 @@ import { useState, useRef } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import {
   CheckCircle, MapPin, Globe, Linkedin, Film,
-  Plus, Eye, Heart, Tag, ChevronLeft, ChevronRight,
+  Plus, Eye, Heart, ChevronLeft, ChevronRight,
   Layers, Video, Image as ImageIcon, Sparkles,
-  Edit3, X, Upload, ExternalLink, MoreHorizontal,
+  X, Upload, ExternalLink, MoreHorizontal,
 } from "lucide-react";
 import {
   useGetUser, getGetUserQueryKey,
   useGetUserPortfolio, getGetUserPortfolioQueryKey,
-  useCreatePortfolioItem, useDeletePortfolioItem, useUpdatePortfolioItem,
+  useDeletePortfolioItem,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
+import UploadModal from "@/components/UploadModal";
 
 type ProfileTab = "work" | "credits" | "about";
 
@@ -131,126 +132,6 @@ function Lightbox({ item, onClose }: { item: PortfolioItemData; onClose: () => v
   );
 }
 
-// ── Add Work Modal ──
-function AddWorkModal({
-  onClose,
-  onSave,
-  projects,
-}: {
-  onClose: () => void;
-  onSave: (data: any) => void;
-  projects: { id: number; title: string }[];
-}) {
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    type: "image" as "image" | "video" | "breakdown" | "personal",
-    mediaUrl: "",
-    beforeUrl: "",
-    afterUrl: "",
-    projectId: "",
-    tags: "",
-    isFeatured: false,
-  });
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    onSave({
-      title: form.title,
-      description: form.description || undefined,
-      type: form.type,
-      mediaUrl: form.mediaUrl || undefined,
-      beforeUrl: form.beforeUrl || undefined,
-      afterUrl: form.afterUrl || undefined,
-      projectId: form.projectId ? parseInt(form.projectId) : undefined,
-      tags: form.tags ? form.tags.split(",").map((t) => t.trim()).filter(Boolean) : [],
-      isFeatured: form.isFeatured,
-    });
-  }
-
-  const inputCls = "w-full bg-zinc-900 border border-border rounded px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/60 transition-colors";
-  const labelCls = "block text-xs text-muted-foreground mb-1";
-
-  return (
-    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-      <div className="bg-card border border-border rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-5 border-b border-border">
-          <h3 className="font-semibold text-foreground">Add Portfolio Work</h3>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div>
-            <label className={labelCls}>Title *</label>
-            <input className={inputCls} placeholder="e.g. Roz Hero Character Model" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
-          </div>
-          <div>
-            <label className={labelCls}>Type</label>
-            <div className="grid grid-cols-4 gap-2">
-              {(["image", "video", "breakdown", "personal"] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setForm({ ...form, type: t })}
-                  className={`text-xs py-2 px-1 rounded border transition-colors capitalize ${
-                    form.type === t ? "bg-primary/20 border-primary text-primary" : "border-border text-muted-foreground hover:border-primary/40"
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <label className={labelCls}>
-              {form.type === "breakdown" ? "After Image URL" : "Media URL (image or video)"}
-            </label>
-            <input className={inputCls} placeholder="https://..." value={form.mediaUrl} onChange={(e) => setForm({ ...form, mediaUrl: e.target.value })} />
-          </div>
-          {form.type === "breakdown" && (
-            <>
-              <div>
-                <label className={labelCls}>Before Image URL</label>
-                <input className={inputCls} placeholder="https://..." value={form.beforeUrl} onChange={(e) => setForm({ ...form, beforeUrl: e.target.value })} />
-              </div>
-              <div>
-                <label className={labelCls}>After Image URL</label>
-                <input className={inputCls} placeholder="https://..." value={form.afterUrl} onChange={(e) => setForm({ ...form, afterUrl: e.target.value })} />
-              </div>
-            </>
-          )}
-          <div>
-            <label className={labelCls}>Linked Project (optional)</label>
-            <select className={inputCls} value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })}>
-              <option value="">— Personal / No project —</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>{p.title}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className={labelCls}>Description</label>
-            <textarea className={inputCls} rows={3} placeholder="Process notes, software used, context..." value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          </div>
-          <div>
-            <label className={labelCls}>Tags (comma-separated)</label>
-            <input className={inputCls} placeholder="ZBrush, Substance, Character, Creature" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
-          </div>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" className="accent-primary" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} />
-            <span className="text-sm text-muted-foreground">Pin as Featured Work</span>
-          </label>
-          <div className="flex gap-2 pt-2">
-            <button type="button" onClick={onClose} className="flex-1 border border-border text-muted-foreground rounded py-2 text-sm hover:border-foreground hover:text-foreground transition-colors">Cancel</button>
-            <button type="submit" className="flex-1 bg-primary text-primary-foreground rounded py-2 text-sm font-medium hover:opacity-90 transition-opacity">Save Work</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
 // ── Portfolio Card ──
 function PortfolioCard({
   item,
@@ -357,12 +238,12 @@ function getDeptColor(dept: string) { return DEPT_COLORS[dept] ?? "text-primary"
 export default function ProfilePage() {
   const { id } = useParams<{ id: string }>();
   const userId = parseInt(id ?? "0");
-  const { user: me } = useAuth();
+  const { user: me, token } = useAuth();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
   const [tab, setTab] = useState<ProfileTab>("work");
   const [lightboxItem, setLightboxItem] = useState<PortfolioItemData | null>(null);
-  const [showAddModal, setShowAddModal] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
 
   const { data: user, isLoading } = useGetUser(userId, {
     query: { enabled: !!userId, queryKey: getGetUserQueryKey(userId) },
@@ -371,22 +252,15 @@ export default function ProfilePage() {
     query: { enabled: !!userId, queryKey: getGetUserPortfolioQueryKey(userId) },
   });
 
-  const createItem = useCreatePortfolioItem();
   const deleteItem = useDeletePortfolioItem();
 
   const isOwn = me?.id === userId;
   const skills: string[] = (user as any)?.skills ?? [];
   const availability: string | null = (user as any)?.availability ?? null;
 
-  // Grab project list for the add modal - extract from user credits
-  const projects = [...new Map(
-    (user?.credits ?? []).map((c) => [c.project.id, { id: c.project.id, title: c.project.title }])
-  ).values()];
-
-  async function handleAddWork(data: any) {
-    await createItem.mutateAsync(data);
+  function handleUploadComplete(count: number) {
     queryClient.invalidateQueries({ queryKey: getGetUserPortfolioQueryKey(userId) });
-    setShowAddModal(false);
+    setTimeout(() => setShowUploadModal(false), 1200);
   }
 
   async function handleDelete(itemId: number) {
@@ -421,7 +295,13 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-background pt-14">
       {lightboxItem && <Lightbox item={lightboxItem} onClose={() => setLightboxItem(null)} />}
-      {showAddModal && <AddWorkModal onClose={() => setShowAddModal(false)} onSave={handleAddWork} projects={projects} />}
+      {showUploadModal && (
+        <UploadModal
+          onClose={() => setShowUploadModal(false)}
+          onComplete={handleUploadComplete}
+          authToken={token ?? ""}
+        />
+      )}
 
       {/* ── Profile header ── */}
       <div className="border-b border-border bg-card">
@@ -476,7 +356,7 @@ export default function ProfilePage() {
               )}
               {isOwn ? (
                 <button
-                  onClick={() => setShowAddModal(true)}
+                  onClick={() => setShowUploadModal(true)}
                   className="flex items-center gap-1.5 bg-primary text-primary-foreground text-sm px-4 py-2 rounded font-medium hover:opacity-90 transition-opacity"
                   data-testid="button-add-work"
                 >
@@ -545,7 +425,7 @@ export default function ProfilePage() {
                   {isOwn ? "Showcase your VFX art, character models, breakdowns, and more." : "This artist hasn't added portfolio works yet."}
                 </p>
                 {isOwn && (
-                  <button onClick={() => setShowAddModal(true)} className="bg-primary text-primary-foreground text-sm px-5 py-2 rounded font-medium hover:opacity-90 transition-opacity">
+                  <button onClick={() => setShowUploadModal(true)} className="bg-primary text-primary-foreground text-sm px-5 py-2 rounded font-medium hover:opacity-90 transition-opacity">
                     Add Your First Work
                   </button>
                 )}
@@ -601,7 +481,7 @@ export default function ProfilePage() {
                       ))}
                       {isOwn && (
                         <button
-                          onClick={() => setShowAddModal(true)}
+                          onClick={() => setShowUploadModal(true)}
                           className="aspect-[4/3] rounded-lg border-2 border-dashed border-border hover:border-primary/50 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-primary transition-colors"
                         >
                           <Plus className="w-6 h-6" />

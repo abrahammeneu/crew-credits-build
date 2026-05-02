@@ -10,6 +10,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
 import { projectsTable } from "./projects";
+import { charactersTable } from "./characters";
 
 export const portfolioItemsTable = pgTable("portfolio_items", {
   id: serial("id").primaryKey(),
@@ -19,9 +20,13 @@ export const portfolioItemsTable = pgTable("portfolio_items", {
   projectId: integer("project_id").references(() => projectsTable.id, {
     onDelete: "set null",
   }),
+  characterId: integer("character_id").references(() => charactersTable.id, {
+    onDelete: "set null",
+  }),
   title: text("title").notNull(),
   description: text("description"),
   type: text("type").notNull().default("image"),
+  category: text("category"),
   mediaUrl: text("media_url"),
   beforeUrl: text("before_url"),
   afterUrl: text("after_url"),

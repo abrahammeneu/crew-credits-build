@@ -7,6 +7,9 @@ import creditsRouter from "./credits";
 import invitesRouter from "./invites";
 import feedRouter from "./feed";
 import portfolioRouter from "./portfolio";
+import charactersRouter from "./characters";
+import tagsRouter from "./tags";
+import uploadRouter from "./upload";
 
 const router: IRouter = Router();
 
@@ -18,5 +21,8 @@ router.use(creditsRouter);
 router.use(invitesRouter);
 router.use(feedRouter);
 router.use(portfolioRouter);
+router.use(charactersRouter);
+router.use(tagsRouter);
+router.use(uploadRouter);
 
 export default router;

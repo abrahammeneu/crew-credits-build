@@ -7,6 +7,7 @@
  */
 
 export * from "./authResponse";
+export * from "./character";
 export * from "./createCreditBody";
 export * from "./createPortfolioItemBody";
 export * from "./createPortfolioItemBodyType";
@@ -39,6 +40,8 @@ export * from "./project";
 export * from "./projectWithCredits";
 export * from "./registerBody";
 export * from "./successResponse";
+export * from "./suggestTagsParams";
+export * from "./tagSuggestion";
 export * from "./updatePortfolioItemBody";
 export * from "./updatePortfolioItemBodyType";
 export * from "./updateProfileBody";

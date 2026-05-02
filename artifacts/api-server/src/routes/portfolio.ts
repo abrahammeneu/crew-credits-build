@@ -10,11 +10,13 @@ const CreatePortfolioItemBody = z.object({
   title: z.string().min(1),
   description: z.string().optional(),
   type: z.enum(["image", "video", "breakdown", "personal"]).default("image"),
+  category: z.string().optional(),
   mediaUrl: z.string().optional(),
   beforeUrl: z.string().optional(),
   afterUrl: z.string().optional(),
   thumbnailUrl: z.string().optional(),
   projectId: z.number().int().optional(),
+  characterId: z.number().int().optional(),
   tags: z.array(z.string()).optional(),
   isFeatured: z.boolean().optional().default(false),
 });
@@ -24,15 +26,18 @@ const UpdatePortfolioItemBody = CreatePortfolioItemBody.partial();
 function toPortfolioDto(
   item: typeof portfolioItemsTable.$inferSelect & {
     project?: { id: number; title: string; releaseYear: number | null; studio: string | null } | null;
+    character?: { id: number; name: string; species: string | null; role: string | null } | null;
   },
 ) {
   return {
     id: item.id,
     userId: item.userId,
     projectId: item.projectId ?? null,
+    characterId: item.characterId ?? null,
     title: item.title,
     description: item.description ?? null,
     type: item.type,
+    category: (item as any).category ?? null,
     mediaUrl: item.mediaUrl ?? null,
     beforeUrl: item.beforeUrl ?? null,
     afterUrl: item.afterUrl ?? null,
@@ -50,6 +55,14 @@ function toPortfolioDto(
           studio: item.project.studio ?? null,
         }
       : null,
+    character: item.character
+      ? {
+          id: item.character.id,
+          name: item.character.name,
+          species: item.character.species ?? null,
+          role: item.character.role ?? null,
+        }
+      : null,
   };
 }
 
@@ -62,7 +75,7 @@ router.get("/users/:id/portfolio", async (req, res): Promise<void> => {
 
   const items = await db.query.portfolioItemsTable.findMany({
     where: eq(portfolioItemsTable.userId, userId),
-    with: { project: true },
+    with: { project: true, character: true },
     orderBy: (t, { desc }) => [desc(t.isFeatured), desc(t.createdAt)],
   });
 
@@ -83,26 +96,28 @@ router.post("/portfolio", requireAuth, async (req, res): Promise<void> => {
       title: parsed.data.title,
       description: parsed.data.description ?? null,
       type: parsed.data.type,
+      category: parsed.data.category ?? null,
       mediaUrl: parsed.data.mediaUrl ?? null,
       beforeUrl: parsed.data.beforeUrl ?? null,
       afterUrl: parsed.data.afterUrl ?? null,
       thumbnailUrl: parsed.data.thumbnailUrl ?? null,
       projectId: parsed.data.projectId ?? null,
+      characterId: parsed.data.characterId ?? null,
       tags: parsed.data.tags ?? [],
       isFeatured: parsed.data.isFeatured ?? false,
     })
     .returning();
 
-  const withProject = await db.query.portfolioItemsTable.findFirst({
+  const withRelations = await db.query.portfolioItemsTable.findFirst({
     where: eq(portfolioItemsTable.id, item.id),
-    with: { project: true },
+    with: { project: true, character: true },
   });
 
-  res.status(201).json(toPortfolioDto(withProject!));
+  res.status(201).json(toPortfolioDto(withRelations!));
 });
 
 router.patch("/portfolio/:id", requireAuth, async (req, res): Promise<void> => {
-  const itemId = parseInt(req.params.id);
+  const itemId = parseInt(req.params.id as string);
   if (isNaN(itemId)) {
     res.status(400).json({ error: "Invalid ID" });
     return;
@@ -130,16 +145,16 @@ router.patch("/portfolio/:id", requireAuth, async (req, res): Promise<void> => {
     .where(eq(portfolioItemsTable.id, itemId))
     .returning();
 
-  const withProject = await db.query.portfolioItemsTable.findFirst({
+  const withRelations = await db.query.portfolioItemsTable.findFirst({
     where: eq(portfolioItemsTable.id, updated.id),
-    with: { project: true },
+    with: { project: true, character: true },
   });
 
-  res.json(toPortfolioDto(withProject!));
+  res.json(toPortfolioDto(withRelations!));
 });
 
 router.delete("/portfolio/:id", requireAuth, async (req, res): Promise<void> => {
-  const itemId = parseInt(req.params.id);
+  const itemId = parseInt(req.params.id as string);
   if (isNaN(itemId)) {
     res.status(400).json({ error: "Invalid ID" });
     return;

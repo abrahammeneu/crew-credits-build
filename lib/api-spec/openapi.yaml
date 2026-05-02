@@ -468,6 +468,47 @@ paths:
               schema:
                 $ref: "#/components/schemas/PlatformStats"
 
+  /projects/{id}/characters:
+    get:
+      operationId: getProjectCharacters
+      tags: [projects]
+      summary: Get characters for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Characters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Character"
+
+  /tags/suggest:
+    get:
+      operationId: suggestTags
+      tags: [users]
+      summary: Autocomplete tag suggestions
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tag suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TagSuggestion"
+
   /users/{id}/portfolio:
     get:
       operationId: getUserPortfolio
@@ -1040,6 +1081,44 @@ components:
         - senderId
         - status
         - createdAt
+
+    Character:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        name:
+          type: string
+        role:
+          type: ["string", "null"]
+        species:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+      required:
+        - id
+        - projectId
+        - name
+
+    TagSuggestion:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: ["string", "null"]
+        usageCount:
+          type: integer
+      required:
+        - id
+        - name
+        - usageCount
 
     # Portfolio
     PortfolioProject:

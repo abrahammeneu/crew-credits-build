@@ -4,6 +4,7 @@ import { projectsTable } from "./projects";
 import { creditsTable } from "./credits";
 import { invitesTable } from "./invites";
 import { portfolioItemsTable } from "./portfolio";
+import { charactersTable } from "./characters";
 
 export const usersRelations = relations(usersTable, ({ many }) => ({
   credits: many(creditsTable),
@@ -14,6 +15,7 @@ export const usersRelations = relations(usersTable, ({ many }) => ({
 export const projectsRelations = relations(projectsTable, ({ many }) => ({
   credits: many(creditsTable),
   portfolioItems: many(portfolioItemsTable),
+  characters: many(charactersTable),
 }));
 
 export const creditsRelations = relations(creditsTable, ({ one }) => ({
@@ -45,5 +47,17 @@ export const portfolioItemsRelations = relations(
       fields: [portfolioItemsTable.projectId],
       references: [projectsTable.id],
     }),
+    character: one(charactersTable, {
+      fields: [portfolioItemsTable.characterId],
+      references: [charactersTable.id],
+    }),
   }),
 );
+
+export const charactersRelations = relations(charactersTable, ({ one, many }) => ({
+  project: one(projectsTable, {
+    fields: [charactersTable.projectId],
+    references: [projectsTable.id],
+  }),
+  portfolioItems: many(portfolioItemsTable),
+}));

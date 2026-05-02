@@ -18,6 +18,7 @@ import type {
 
 import type {
   AuthResponse,
+  Character,
   CreateCreditBody,
   CreatePortfolioItemBody,
   CreateProjectBody,
@@ -39,6 +40,8 @@ import type {
   ProjectWithCredits,
   RegisterBody,
   SuccessResponse,
+  SuggestTagsParams,
+  TagSuggestion,
   UpdatePortfolioItemBody,
   UpdateProfileBody,
   User,
@@ -1929,6 +1932,188 @@ export function useGetStats<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetStatsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get characters for a project
+ */
+export const getGetProjectCharactersUrl = (id: number) => {
+  return `/api/projects/${id}/characters`;
+};
+
+export const getProjectCharacters = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Character[]> => {
+  return customFetch<Character[]>(getGetProjectCharactersUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetProjectCharactersQueryKey = (id: number) => {
+  return [`/api/projects/${id}/characters`] as const;
+};
+
+export const getGetProjectCharactersQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProjectCharacters>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProjectCharacters>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetProjectCharactersQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getProjectCharacters>>
+  > = ({ signal }) => getProjectCharacters(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProjectCharacters>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProjectCharactersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProjectCharacters>>
+>;
+export type GetProjectCharactersQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get characters for a project
+ */
+
+export function useGetProjectCharacters<
+  TData = Awaited<ReturnType<typeof getProjectCharacters>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProjectCharacters>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProjectCharactersQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Autocomplete tag suggestions
+ */
+export const getSuggestTagsUrl = (params?: SuggestTagsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/tags/suggest?${stringifiedParams}`
+    : `/api/tags/suggest`;
+};
+
+export const suggestTags = async (
+  params?: SuggestTagsParams,
+  options?: RequestInit,
+): Promise<TagSuggestion[]> => {
+  return customFetch<TagSuggestion[]>(getSuggestTagsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getSuggestTagsQueryKey = (params?: SuggestTagsParams) => {
+  return [`/api/tags/suggest`, ...(params ? [params] : [])] as const;
+};
+
+export const getSuggestTagsQueryOptions = <
+  TData = Awaited<ReturnType<typeof suggestTags>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SuggestTagsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof suggestTags>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getSuggestTagsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof suggestTags>>> = ({
+    signal,
+  }) => suggestTags(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof suggestTags>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type SuggestTagsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof suggestTags>>
+>;
+export type SuggestTagsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Autocomplete tag suggestions
+ */
+
+export function useSuggestTags<
+  TData = Awaited<ReturnType<typeof suggestTags>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SuggestTagsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof suggestTags>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getSuggestTagsQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
