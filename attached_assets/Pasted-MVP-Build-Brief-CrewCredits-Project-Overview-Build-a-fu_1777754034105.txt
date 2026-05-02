@@ -1,0 +1,53 @@
+MVP Build Brief: CrewCredits
+Project Overview: Build a full-stack web application called CrewCredits. It is a "GitHub for VFX/Film Artists" that combines the visual portfolio elements of ArtStation, the professional networking of LinkedIn, and the comprehensive database of IMDb. The platform solves the problem of vague film credits by allowing artists to claim granular, specific contributions (e.g., instead of just "Animator", they are credited for "Animating the chase scene").
+Technical Stack (Replit Optimized):
+
+    Frontend & Backend: Next.js 14 (App Router) with React and Tailwind CSS.
+    Database: Replit PostgreSQL using Prisma ORM.
+    Authentication: NextAuth.js (Email/Password credentials).
+
+1. UI/UX & Design System
+
+    Theme: "Cinema Dark Mode". The primary background must be Deep Black or Charcoal Grey to mimic a movie theater screen and reduce eye strain for VFX artists.
+    Typography: Clean, legible sans-serif fonts in White and Light Grey.
+    Accents: Gold/Muted Yellow for "Verified" badges and premium elements. Electric Blue/Teal for primary Call-to-Action (CTA) buttons and links.
+
+2. Core Features (The MVP)
+A. The Interactive Credit Roll (Theater View)
+
+    When a user searches for a movie, they enter a "black screen" interface where credits roll vertically from bottom to top, using a smooth CSS or Framer Motion animation.
+    Pause on Hover: The scrolling must automatically pause when a user hovers their mouse over a name.
+    Side Navigation: A static side menu listing departments (e.g., Animation, VFX, Sound). Clicking a category fast-forwards the scrolling credits to that section.
+    Granular Roles: Credits display standard roles and specific contributions (e.g., "Lead Modeler - Queen Poppy").
+
+B. Dynamic Artist Profiles
+
+    Every name in the credit roll is a clickable link routing to /profile/[id].
+    Profiles display the artist's bio, portfolio links, and a chronological history of all verified productions they have worked on.
+    Display a "Vouched / Verified" status badge.
+
+C. The Invitation & Verification Loop
+
+    To maintain high-quality data during the beta, sign-ups are invite-only.
+    Existing members generate a unique Invite_Code to share with coworkers.
+    When a new artist claims a credit, the system flags it for "Manual Approval" by an admin before it goes live on the site.
+
+3. Database Schema (Prisma/PostgreSQL)
+Please set up the Prisma schema with these four core relational pillars:
+
+    Users (Profiles):
+        id, email, password_hash, name, bio, specialty, profile_image, is_verified (Boolean), invited_by_id.
+    Projects (Movies/Shows):
+        id, title, release_year, studio, poster_image.
+    Credits (The Connective Tissue):
+        id, user_id (Relation), project_id (Relation), department, role, specific_contribution (Text), verification_status (Pending/Verified).
+    Invites:
+        id, invite_code (Unique string), sender_id (Relation), status (Pending/Used).
+
+4. Implementation Steps for Replit Agent
+Please execute the build in the following phases:
+
+    Phase 1 - Initialization & Auth: Set up the Next.js project with Tailwind CSS. Initialize the Replit Postgres database with Prisma using the schema provided. Implement basic user authentication (register/login) ensuring the invite code logic blocks unauthorized sign-ups.
+    Phase 2 - Data Management: Create a basic internal dashboard for users to add Projects and submit Credits.
+    Phase 3 - The Theater View (UI): Build the CreditRoll component. Query the database for a specific project's credits, map them by department, and implement the CSS vertical scroll with the hover-to-pause functionality.
+    Phase 4 - Profiles: Build the dynamic routing for /profile/[id] to display an artist's full verified history based on the Credits table.
