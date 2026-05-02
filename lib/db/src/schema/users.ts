@@ -20,6 +20,8 @@ export const usersTable = pgTable("users", {
   location: text("location"),
   websiteUrl: text("website_url"),
   linkedinUrl: text("linkedin_url"),
+  availability: text("availability"),
+  skills: text("skills").array(),
   isVerified: boolean("is_verified").notNull().default(false),
   isAdmin: boolean("is_admin").notNull().default(false),
   invitedById: integer("invited_by_id"),

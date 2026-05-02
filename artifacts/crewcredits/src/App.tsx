@@ -12,6 +12,7 @@ import TheaterPage from "@/pages/theater";
 import ProfilePage from "@/pages/profile";
 import DashboardPage from "@/pages/dashboard";
 import AdminPage from "@/pages/admin";
+import JobsPage from "@/pages/jobs";
 import LoginPage from "@/pages/login";
 import RegisterPage from "@/pages/register";
 import NotFound from "@/pages/not-found";
@@ -41,6 +42,7 @@ function AppLayout() {
               <Route path="/" component={HomePage} />
               <Route path="/explore" component={ExplorePage} />
               <Route path="/profile/:id" component={ProfilePage} />
+              <Route path="/jobs" component={JobsPage} />
               <Route path="/login" component={LoginPage} />
               <Route path="/register" component={RegisterPage} />
               <Route path="/dashboard">

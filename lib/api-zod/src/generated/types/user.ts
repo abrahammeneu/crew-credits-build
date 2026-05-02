@@ -27,5 +27,8 @@ export interface User {
   websiteUrl?: string | null;
   /** @nullable */
   linkedinUrl?: string | null;
+  /** @nullable */
+  availability?: string | null;
+  skills?: string[] | null;
   createdAt: string;
 }

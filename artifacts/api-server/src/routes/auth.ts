@@ -24,6 +24,8 @@ function toUserDto(user: typeof usersTable.$inferSelect, creditCount = 0) {
     location: user.location ?? null,
     websiteUrl: user.websiteUrl ?? null,
     linkedinUrl: user.linkedinUrl ?? null,
+    availability: user.availability ?? null,
+    skills: user.skills ?? [],
     createdAt: user.createdAt.toISOString(),
   };
 }

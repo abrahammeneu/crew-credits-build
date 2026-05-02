@@ -13,4 +13,6 @@ export interface UpdateProfileBody {
   location?: string;
   websiteUrl?: string;
   linkedinUrl?: string;
+  availability?: string;
+  skills?: string[];
 }

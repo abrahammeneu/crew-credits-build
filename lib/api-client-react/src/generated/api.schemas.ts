@@ -51,6 +51,9 @@ export interface User {
   websiteUrl?: string | null;
   /** @nullable */
   linkedinUrl?: string | null;
+  /** @nullable */
+  availability?: string | null;
+  skills?: string[] | null;
   createdAt: string;
 }
 
@@ -134,6 +137,8 @@ export interface UpdateProfileBody {
   location?: string;
   websiteUrl?: string;
   linkedinUrl?: string;
+  availability?: string;
+  skills?: string[];
 }
 
 export interface FeaturedProject {

@@ -591,6 +591,13 @@ components:
           type: ["string", "null"]
         linkedinUrl:
           type: ["string", "null"]
+        availability:
+          type: ["string", "null"]
+        skills:
+          type: array
+          items:
+            type: string
+          nullable: true
         createdAt:
           type: string
       required:
@@ -668,6 +675,12 @@ components:
           type: string
         linkedinUrl:
           type: string
+        availability:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
 
     # Project
     Project:

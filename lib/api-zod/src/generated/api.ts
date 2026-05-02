@@ -49,6 +49,8 @@ export const LoginResponse = zod.object({
     location: zod.string().nullish(),
     websiteUrl: zod.string().nullish(),
     linkedinUrl: zod.string().nullish(),
+    availability: zod.string().nullish(),
+    skills: zod.array(zod.string()).nullish(),
     createdAt: zod.string(),
   }),
   token: zod.string(),
@@ -79,6 +81,8 @@ export const GetMeResponse = zod.object({
   location: zod.string().nullish(),
   websiteUrl: zod.string().nullish(),
   linkedinUrl: zod.string().nullish(),
+  availability: zod.string().nullish(),
+  skills: zod.array(zod.string()).nullish(),
   createdAt: zod.string(),
 });
 
@@ -105,6 +109,8 @@ export const ListUsersResponseItem = zod.object({
   location: zod.string().nullish(),
   websiteUrl: zod.string().nullish(),
   linkedinUrl: zod.string().nullish(),
+  availability: zod.string().nullish(),
+  skills: zod.array(zod.string()).nullish(),
   createdAt: zod.string(),
 });
 export const ListUsersResponse = zod.array(ListUsersResponseItem);
@@ -197,6 +203,8 @@ export const UpdateMyProfileBody = zod.object({
   location: zod.string().optional(),
   websiteUrl: zod.string().optional(),
   linkedinUrl: zod.string().optional(),
+  availability: zod.string().optional(),
+  skills: zod.array(zod.string()).optional(),
 });
 
 export const UpdateMyProfileResponse = zod.object({
@@ -214,6 +222,8 @@ export const UpdateMyProfileResponse = zod.object({
   location: zod.string().nullish(),
   websiteUrl: zod.string().nullish(),
   linkedinUrl: zod.string().nullish(),
+  availability: zod.string().nullish(),
+  skills: zod.array(zod.string()).nullish(),
   createdAt: zod.string(),
 });
 
@@ -310,6 +320,8 @@ export const GetProjectResponse = zod.object({
         location: zod.string().nullish(),
         websiteUrl: zod.string().nullish(),
         linkedinUrl: zod.string().nullish(),
+        availability: zod.string().nullish(),
+        skills: zod.array(zod.string()).nullish(),
         createdAt: zod.string(),
       }),
     }),
@@ -347,6 +359,8 @@ export const ListCreditsResponseItem = zod.object({
     location: zod.string().nullish(),
     websiteUrl: zod.string().nullish(),
     linkedinUrl: zod.string().nullish(),
+    availability: zod.string().nullish(),
+    skills: zod.array(zod.string()).nullish(),
     createdAt: zod.string(),
   }),
   project: zod.object({
@@ -404,6 +418,8 @@ export const GetCreditResponse = zod.object({
     location: zod.string().nullish(),
     websiteUrl: zod.string().nullish(),
     linkedinUrl: zod.string().nullish(),
+    availability: zod.string().nullish(),
+    skills: zod.array(zod.string()).nullish(),
     createdAt: zod.string(),
   }),
   project: zod.object({
@@ -506,6 +522,8 @@ export const GetFeedResponseItem = zod.object({
     location: zod.string().nullish(),
     websiteUrl: zod.string().nullish(),
     linkedinUrl: zod.string().nullish(),
+    availability: zod.string().nullish(),
+    skills: zod.array(zod.string()).nullish(),
     createdAt: zod.string(),
   }),
   project: zod.object({
@@ -550,6 +568,8 @@ export const GetRecommendedConnectionsResponseItem = zod.object({
   location: zod.string().nullish(),
   websiteUrl: zod.string().nullish(),
   linkedinUrl: zod.string().nullish(),
+  availability: zod.string().nullish(),
+  skills: zod.array(zod.string()).nullish(),
   createdAt: zod.string(),
 });
 export const GetRecommendedConnectionsResponse = zod.array(
