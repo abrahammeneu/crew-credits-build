@@ -6,6 +6,7 @@ import projectsRouter from "./projects";
 import creditsRouter from "./credits";
 import invitesRouter from "./invites";
 import feedRouter from "./feed";
+import portfolioRouter from "./portfolio";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(projectsRouter);
 router.use(creditsRouter);
 router.use(invitesRouter);
 router.use(feedRouter);
+router.use(portfolioRouter);
 
 export default router;

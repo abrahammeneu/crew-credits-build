@@ -19,6 +19,7 @@ import type {
 import type {
   AuthResponse,
   CreateCreditBody,
+  CreatePortfolioItemBody,
   CreateProjectBody,
   Credit,
   CreditWithDetails,
@@ -33,10 +34,12 @@ import type {
   ListUsersParams,
   LoginBody,
   PlatformStats,
+  PortfolioItem,
   Project,
   ProjectWithCredits,
   RegisterBody,
   SuccessResponse,
+  UpdatePortfolioItemBody,
   UpdateProfileBody,
   User,
   UserWithCredits,
@@ -1933,6 +1936,350 @@ export function useGetStats<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Get a user's portfolio items
+ */
+export const getGetUserPortfolioUrl = (id: number) => {
+  return `/api/users/${id}/portfolio`;
+};
+
+export const getUserPortfolio = async (
+  id: number,
+  options?: RequestInit,
+): Promise<PortfolioItem[]> => {
+  return customFetch<PortfolioItem[]>(getGetUserPortfolioUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetUserPortfolioQueryKey = (id: number) => {
+  return [`/api/users/${id}/portfolio`] as const;
+};
+
+export const getGetUserPortfolioQueryOptions = <
+  TData = Awaited<ReturnType<typeof getUserPortfolio>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getUserPortfolio>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetUserPortfolioQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getUserPortfolio>>
+  > = ({ signal }) => getUserPortfolio(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getUserPortfolio>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetUserPortfolioQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getUserPortfolio>>
+>;
+export type GetUserPortfolioQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get a user's portfolio items
+ */
+
+export function useGetUserPortfolio<
+  TData = Awaited<ReturnType<typeof getUserPortfolio>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getUserPortfolio>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetUserPortfolioQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a portfolio item
+ */
+export const getCreatePortfolioItemUrl = () => {
+  return `/api/portfolio`;
+};
+
+export const createPortfolioItem = async (
+  createPortfolioItemBody: CreatePortfolioItemBody,
+  options?: RequestInit,
+): Promise<PortfolioItem> => {
+  return customFetch<PortfolioItem>(getCreatePortfolioItemUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createPortfolioItemBody),
+  });
+};
+
+export const getCreatePortfolioItemMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPortfolioItem>>,
+    TError,
+    { data: BodyType<CreatePortfolioItemBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createPortfolioItem>>,
+  TError,
+  { data: BodyType<CreatePortfolioItemBody> },
+  TContext
+> => {
+  const mutationKey = ["createPortfolioItem"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createPortfolioItem>>,
+    { data: BodyType<CreatePortfolioItemBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createPortfolioItem(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreatePortfolioItemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createPortfolioItem>>
+>;
+export type CreatePortfolioItemMutationBody = BodyType<CreatePortfolioItemBody>;
+export type CreatePortfolioItemMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a portfolio item
+ */
+export const useCreatePortfolioItem = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPortfolioItem>>,
+    TError,
+    { data: BodyType<CreatePortfolioItemBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createPortfolioItem>>,
+  TError,
+  { data: BodyType<CreatePortfolioItemBody> },
+  TContext
+> => {
+  return useMutation(getCreatePortfolioItemMutationOptions(options));
+};
+
+/**
+ * @summary Update a portfolio item
+ */
+export const getUpdatePortfolioItemUrl = (id: number) => {
+  return `/api/portfolio/${id}`;
+};
+
+export const updatePortfolioItem = async (
+  id: number,
+  updatePortfolioItemBody: UpdatePortfolioItemBody,
+  options?: RequestInit,
+): Promise<PortfolioItem> => {
+  return customFetch<PortfolioItem>(getUpdatePortfolioItemUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updatePortfolioItemBody),
+  });
+};
+
+export const getUpdatePortfolioItemMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePortfolioItem>>,
+    TError,
+    { id: number; data: BodyType<UpdatePortfolioItemBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updatePortfolioItem>>,
+  TError,
+  { id: number; data: BodyType<UpdatePortfolioItemBody> },
+  TContext
+> => {
+  const mutationKey = ["updatePortfolioItem"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updatePortfolioItem>>,
+    { id: number; data: BodyType<UpdatePortfolioItemBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updatePortfolioItem(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdatePortfolioItemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updatePortfolioItem>>
+>;
+export type UpdatePortfolioItemMutationBody = BodyType<UpdatePortfolioItemBody>;
+export type UpdatePortfolioItemMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a portfolio item
+ */
+export const useUpdatePortfolioItem = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePortfolioItem>>,
+    TError,
+    { id: number; data: BodyType<UpdatePortfolioItemBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updatePortfolioItem>>,
+  TError,
+  { id: number; data: BodyType<UpdatePortfolioItemBody> },
+  TContext
+> => {
+  return useMutation(getUpdatePortfolioItemMutationOptions(options));
+};
+
+/**
+ * @summary Delete a portfolio item
+ */
+export const getDeletePortfolioItemUrl = (id: number) => {
+  return `/api/portfolio/${id}`;
+};
+
+export const deletePortfolioItem = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getDeletePortfolioItemUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeletePortfolioItemMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePortfolioItem>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deletePortfolioItem>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deletePortfolioItem"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deletePortfolioItem>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deletePortfolioItem(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePortfolioItemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deletePortfolioItem>>
+>;
+
+export type DeletePortfolioItemMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a portfolio item
+ */
+export const useDeletePortfolioItem = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePortfolioItem>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deletePortfolioItem>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeletePortfolioItemMutationOptions(options));
+};
 
 /**
  * @summary Get recommended connections for current user

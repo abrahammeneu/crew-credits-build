@@ -276,6 +276,96 @@ export interface Invite {
   usedAt?: string | null;
 }
 
+export interface PortfolioProject {
+  id: number;
+  title: string;
+  /** @nullable */
+  releaseYear?: number | null;
+  /** @nullable */
+  studio?: string | null;
+}
+
+export type PortfolioItemType =
+  (typeof PortfolioItemType)[keyof typeof PortfolioItemType];
+
+export const PortfolioItemType = {
+  image: "image",
+  video: "video",
+  breakdown: "breakdown",
+  personal: "personal",
+} as const;
+
+export interface PortfolioItem {
+  id: number;
+  userId: number;
+  /** @nullable */
+  projectId?: number | null;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  type: PortfolioItemType;
+  /** @nullable */
+  mediaUrl?: string | null;
+  /** @nullable */
+  beforeUrl?: string | null;
+  /** @nullable */
+  afterUrl?: string | null;
+  /** @nullable */
+  thumbnailUrl?: string | null;
+  tags: string[];
+  isFeatured: boolean;
+  viewCount: number;
+  likeCount: number;
+  createdAt: string;
+  project?: PortfolioProject | null;
+}
+
+export type CreatePortfolioItemBodyType =
+  (typeof CreatePortfolioItemBodyType)[keyof typeof CreatePortfolioItemBodyType];
+
+export const CreatePortfolioItemBodyType = {
+  image: "image",
+  video: "video",
+  breakdown: "breakdown",
+  personal: "personal",
+} as const;
+
+export interface CreatePortfolioItemBody {
+  title: string;
+  description?: string;
+  type?: CreatePortfolioItemBodyType;
+  mediaUrl?: string;
+  beforeUrl?: string;
+  afterUrl?: string;
+  thumbnailUrl?: string;
+  projectId?: number;
+  tags?: string[];
+  isFeatured?: boolean;
+}
+
+export type UpdatePortfolioItemBodyType =
+  (typeof UpdatePortfolioItemBodyType)[keyof typeof UpdatePortfolioItemBodyType];
+
+export const UpdatePortfolioItemBodyType = {
+  image: "image",
+  video: "video",
+  breakdown: "breakdown",
+  personal: "personal",
+} as const;
+
+export interface UpdatePortfolioItemBody {
+  title?: string;
+  description?: string;
+  type?: UpdatePortfolioItemBodyType;
+  mediaUrl?: string;
+  beforeUrl?: string;
+  afterUrl?: string;
+  thumbnailUrl?: string;
+  projectId?: number;
+  tags?: string[];
+  isFeatured?: boolean;
+}
+
 export type FeedItemVerificationStatus =
   (typeof FeedItemVerificationStatus)[keyof typeof FeedItemVerificationStatus];
 

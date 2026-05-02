@@ -468,6 +468,88 @@ paths:
               schema:
                 $ref: "#/components/schemas/PlatformStats"
 
+  /users/{id}/portfolio:
+    get:
+      operationId: getUserPortfolio
+      tags: [users]
+      summary: Get a user's portfolio items
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Portfolio items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PortfolioItem"
+
+  /portfolio:
+    post:
+      operationId: createPortfolioItem
+      tags: [users]
+      summary: Create a portfolio item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePortfolioItemBody"
+      responses:
+        "201":
+          description: Item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioItem"
+
+  /portfolio/{id}:
+    patch:
+      operationId: updatePortfolioItem
+      tags: [users]
+      summary: Update a portfolio item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePortfolioItemBody"
+      responses:
+        "200":
+          description: Item updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioItem"
+    delete:
+      operationId: deletePortfolioItem
+      tags: [users]
+      summary: Delete a portfolio item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
   /connections/recommended:
     get:
       operationId: getRecommendedConnections
@@ -958,6 +1040,128 @@ components:
         - senderId
         - status
         - createdAt
+
+    # Portfolio
+    PortfolioProject:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        releaseYear:
+          type: ["integer", "null"]
+        studio:
+          type: ["string", "null"]
+      required:
+        - id
+        - title
+
+    PortfolioItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        projectId:
+          type: ["integer", "null"]
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [image, video, breakdown, personal]
+        mediaUrl:
+          type: ["string", "null"]
+        beforeUrl:
+          type: ["string", "null"]
+        afterUrl:
+          type: ["string", "null"]
+        thumbnailUrl:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        viewCount:
+          type: integer
+        likeCount:
+          type: integer
+        createdAt:
+          type: string
+        project:
+          nullable: true
+          $ref: "#/components/schemas/PortfolioProject"
+      required:
+        - id
+        - userId
+        - title
+        - type
+        - isFeatured
+        - viewCount
+        - likeCount
+        - createdAt
+        - tags
+
+    CreatePortfolioItemBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [image, video, breakdown, personal]
+        mediaUrl:
+          type: string
+        beforeUrl:
+          type: string
+        afterUrl:
+          type: string
+        thumbnailUrl:
+          type: string
+        projectId:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+      required:
+        - title
+
+    UpdatePortfolioItemBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [image, video, breakdown, personal]
+        mediaUrl:
+          type: string
+        beforeUrl:
+          type: string
+        afterUrl:
+          type: string
+        thumbnailUrl:
+          type: string
+        projectId:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
 
     # Feed
     FeedItem:

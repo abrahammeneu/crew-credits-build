@@ -551,6 +551,113 @@ export const GetStatsResponse = zod.object({
 });
 
 /**
+ * @summary Get a user's portfolio items
+ */
+export const GetUserPortfolioParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetUserPortfolioResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  projectId: zod.number().nullish(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  type: zod.enum(["image", "video", "breakdown", "personal"]),
+  mediaUrl: zod.string().nullish(),
+  beforeUrl: zod.string().nullish(),
+  afterUrl: zod.string().nullish(),
+  thumbnailUrl: zod.string().nullish(),
+  tags: zod.array(zod.string()),
+  isFeatured: zod.boolean(),
+  viewCount: zod.number(),
+  likeCount: zod.number(),
+  createdAt: zod.string(),
+  project: zod
+    .object({
+      id: zod.number(),
+      title: zod.string(),
+      releaseYear: zod.number().nullish(),
+      studio: zod.string().nullish(),
+    })
+    .nullish(),
+});
+export const GetUserPortfolioResponse = zod.array(GetUserPortfolioResponseItem);
+
+/**
+ * @summary Create a portfolio item
+ */
+export const CreatePortfolioItemBody = zod.object({
+  title: zod.string(),
+  description: zod.string().optional(),
+  type: zod.enum(["image", "video", "breakdown", "personal"]).optional(),
+  mediaUrl: zod.string().optional(),
+  beforeUrl: zod.string().optional(),
+  afterUrl: zod.string().optional(),
+  thumbnailUrl: zod.string().optional(),
+  projectId: zod.number().optional(),
+  tags: zod.array(zod.string()).optional(),
+  isFeatured: zod.boolean().optional(),
+});
+
+/**
+ * @summary Update a portfolio item
+ */
+export const UpdatePortfolioItemParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdatePortfolioItemBody = zod.object({
+  title: zod.string().optional(),
+  description: zod.string().optional(),
+  type: zod.enum(["image", "video", "breakdown", "personal"]).optional(),
+  mediaUrl: zod.string().optional(),
+  beforeUrl: zod.string().optional(),
+  afterUrl: zod.string().optional(),
+  thumbnailUrl: zod.string().optional(),
+  projectId: zod.number().optional(),
+  tags: zod.array(zod.string()).optional(),
+  isFeatured: zod.boolean().optional(),
+});
+
+export const UpdatePortfolioItemResponse = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  projectId: zod.number().nullish(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  type: zod.enum(["image", "video", "breakdown", "personal"]),
+  mediaUrl: zod.string().nullish(),
+  beforeUrl: zod.string().nullish(),
+  afterUrl: zod.string().nullish(),
+  thumbnailUrl: zod.string().nullish(),
+  tags: zod.array(zod.string()),
+  isFeatured: zod.boolean(),
+  viewCount: zod.number(),
+  likeCount: zod.number(),
+  createdAt: zod.string(),
+  project: zod
+    .object({
+      id: zod.number(),
+      title: zod.string(),
+      releaseYear: zod.number().nullish(),
+      studio: zod.string().nullish(),
+    })
+    .nullish(),
+});
+
+/**
+ * @summary Delete a portfolio item
+ */
+export const DeletePortfolioItemParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeletePortfolioItemResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
  * @summary Get recommended connections for current user
  */
 export const GetRecommendedConnectionsResponseItem = zod.object({

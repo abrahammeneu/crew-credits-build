@@ -8,6 +8,8 @@
 
 export * from "./authResponse";
 export * from "./createCreditBody";
+export * from "./createPortfolioItemBody";
+export * from "./createPortfolioItemBodyType";
 export * from "./createProjectBody";
 export * from "./credit";
 export * from "./creditVerificationStatus";
@@ -30,10 +32,15 @@ export * from "./listProjectsParams";
 export * from "./listUsersParams";
 export * from "./loginBody";
 export * from "./platformStats";
+export * from "./portfolioItem";
+export * from "./portfolioItemType";
+export * from "./portfolioProject";
 export * from "./project";
 export * from "./projectWithCredits";
 export * from "./registerBody";
 export * from "./successResponse";
+export * from "./updatePortfolioItemBody";
+export * from "./updatePortfolioItemBodyType";
 export * from "./updateProfileBody";
 export * from "./user";
 export * from "./userWithCredits";

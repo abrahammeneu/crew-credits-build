@@ -3,14 +3,17 @@ import { usersTable } from "./users";
 import { projectsTable } from "./projects";
 import { creditsTable } from "./credits";
 import { invitesTable } from "./invites";
+import { portfolioItemsTable } from "./portfolio";
 
 export const usersRelations = relations(usersTable, ({ many }) => ({
   credits: many(creditsTable),
   invitesSent: many(invitesTable),
+  portfolioItems: many(portfolioItemsTable),
 }));
 
 export const projectsRelations = relations(projectsTable, ({ many }) => ({
   credits: many(creditsTable),
+  portfolioItems: many(portfolioItemsTable),
 }));
 
 export const creditsRelations = relations(creditsTable, ({ one }) => ({
@@ -30,3 +33,17 @@ export const invitesRelations = relations(invitesTable, ({ one }) => ({
     references: [usersTable.id],
   }),
 }));
+
+export const portfolioItemsRelations = relations(
+  portfolioItemsTable,
+  ({ one }) => ({
+    user: one(usersTable, {
+      fields: [portfolioItemsTable.userId],
+      references: [usersTable.id],
+    }),
+    project: one(projectsTable, {
+      fields: [portfolioItemsTable.projectId],
+      references: [projectsTable.id],
+    }),
+  }),
+);

@@ -1,0 +1,14 @@
+Here is how the portfolio area will work based on the development plans and the standards set by ArtStation:
+1. The Advanced Work Showcase Each artist will have a personalized web section specifically designed to host their artwork. To provide a deep look into the artist's capabilities, this showcase will include:
+
+    Direct Project Attribution: Image and video uploads that are directly tied to specific film or game projects.
+    Process Breakdowns: The ability to show before-and-after comparisons and step-by-step breakdowns of how a specific asset or shot was created.
+    Personal Projects: A dedicated section for artists to display their personal artwork alongside their official studio credits.
+
+2. Customization and Premium Tiers The portfolio pages will offer customization so artists can make their spaces feel unique. Premium or "Pro" subscription tiers will unlock advanced portfolio features, such as custom domain options, priority in search results, and more unique page layouts.
+3. Integrated Marketplace Similar to ArtStation's ecosystem, the platform concept includes an artist marketplace connected to the portfolio. This will allow artists to sell personal creations, 3D models, textures, tutorials, or even open up a system for commission requests.
+4. High-Fidelity Technical Standards (The ArtStation Benchmark) To truly compete with or emulate ArtStation, the portfolio area must be built to handle heavy, high-quality media. ArtStation currently sets the industry standard by utilizing infrastructure that loads media-heavy pages quickly and smoothly without reducing visual quality. To match this, your portfolio area should eventually support:
+
+    Ultra-high-resolution image uploads, up to 8K resolution, so artists can show every tiny detail of their textures and models.
+    Large file size limits (up to 15MB) for both images and short video clips.
+    A clean, distraction-free layout that removes clutter (like generic "About" pages) and puts the chronological artwork front and center
