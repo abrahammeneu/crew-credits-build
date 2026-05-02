@@ -29,21 +29,30 @@ function AppLayout() {
 
   return (
     <AuthProvider>
-      <Navbar />
       <Switch>
-        <Route path="/" component={HomePage} />
-        <Route path="/explore" component={ExplorePage} />
+        {/* Theater — fully immersive, no navbar */}
         <Route path="/projects/:id" component={TheaterPage} />
-        <Route path="/profile/:id" component={ProfilePage} />
-        <Route path="/login" component={LoginPage} />
-        <Route path="/register" component={RegisterPage} />
-        <Route path="/dashboard">
-          <ProtectedRoute><DashboardPage /></ProtectedRoute>
+
+        {/* All other routes — with navbar */}
+        <Route>
+          <>
+            <Navbar />
+            <Switch>
+              <Route path="/" component={HomePage} />
+              <Route path="/explore" component={ExplorePage} />
+              <Route path="/profile/:id" component={ProfilePage} />
+              <Route path="/login" component={LoginPage} />
+              <Route path="/register" component={RegisterPage} />
+              <Route path="/dashboard">
+                <ProtectedRoute><DashboardPage /></ProtectedRoute>
+              </Route>
+              <Route path="/admin">
+                <ProtectedRoute><AdminPage /></ProtectedRoute>
+              </Route>
+              <Route component={NotFound} />
+            </Switch>
+          </>
         </Route>
-        <Route path="/admin">
-          <ProtectedRoute><AdminPage /></ProtectedRoute>
-        </Route>
-        <Route component={NotFound} />
       </Switch>
       <Toaster />
     </AuthProvider>
