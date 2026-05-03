@@ -223,7 +223,7 @@ export default function TheaterPage() {
 
   return (
     <div
-      className="min-h-screen bg-black flex flex-col overflow-hidden"
+      className="h-screen bg-black flex flex-col overflow-hidden"
       style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
     >
       {/* ── Subtle red ambient glow ── */}
@@ -231,8 +231,8 @@ export default function TheaterPage() {
         className="fixed inset-0 pointer-events-none z-0"
         style={{
           background: [
-            "radial-gradient(ellipse 90% 55% at 50% 100%, rgba(110, 12, 12, 0.32) 0%, rgba(80, 8, 8, 0.12) 45%, transparent 70%)",
-            "radial-gradient(ellipse 60% 40% at 50% 60%, rgba(60, 8, 8, 0.10) 0%, transparent 65%)",
+            "radial-gradient(ellipse 90% 55% at 50% 100%, rgba(110, 12, 12, 0.19) 0%, rgba(80, 8, 8, 0.07) 45%, transparent 70%)",
+            "radial-gradient(ellipse 60% 40% at 50% 60%, rgba(60, 8, 8, 0.06) 0%, transparent 65%)",
           ].join(", "),
         }}
       />
@@ -519,7 +519,7 @@ export default function TheaterPage() {
           </div>
 
           {activeView === "credits" && (
-            <div className="w-52 shrink-0 flex-col justify-center pr-8 hidden lg:flex">
+            <div className="w-52 shrink-0 flex flex-col justify-center pr-8">
               <ul className="space-y-3">
                 {departments.map((dept) => {
                   const isActive = activeDept === dept;
