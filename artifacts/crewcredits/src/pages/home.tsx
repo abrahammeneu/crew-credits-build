@@ -261,7 +261,8 @@ export default function HomePage() {
                       {/* Left: film still + text */}
                       <div className="min-w-0">
                         {/* Film card */}
-                        <div className="rounded-lg overflow-hidden border border-border bg-zinc-900 mb-3 relative h-36">
+                        <Link href={`/projects/${item.projectId}`}>
+                        <div className="rounded-lg overflow-hidden border border-border bg-zinc-900 mb-3 relative h-36 cursor-pointer hover:border-primary/40 hover:brightness-110 transition-all">
                           <div className="absolute inset-0 flex items-end p-3 bg-gradient-to-t from-black/80 via-black/20 to-transparent">
                             <div>
                               <p className="text-white font-bold text-sm tracking-wide uppercase">{item.project.title}</p>
@@ -283,6 +284,7 @@ export default function HomePage() {
                             </div>
                           </div>
                         </div>
+                        </Link>
                         <p className="text-xs text-foreground/80 leading-relaxed">
                           I am incredibly proud to see my name listed in the credits for <em>'{item.project.title}'</em> as a{" "}
                           {item.role.toLowerCase()}! A truly wonderful project to have been a part of.
@@ -354,18 +356,18 @@ export default function HomePage() {
                               {new Date(item.createdAt).toLocaleDateString()}
                             </span>
                           </div>
-                          <div className="mt-2 border border-border/50 rounded-lg p-3 bg-background/30">
+                          <Link href={`/projects/${item.projectId}`}>
+                          <div className="mt-2 border border-border/50 rounded-lg p-3 bg-background/30 cursor-pointer hover:border-primary/40 hover:bg-primary/5 transition-all">
                             <p className="text-sm font-medium text-foreground">{item.role}</p>
                             <p className="text-xs text-muted-foreground">{item.department}</p>
                             {item.specificContribution && (
                               <p className="text-xs text-foreground/70 mt-1 italic">"{item.specificContribution}"</p>
                             )}
-                            <Link href={`/projects/${item.projectId}`}>
-                              <span className="inline-flex items-center gap-1 mt-2 text-xs text-primary hover:underline cursor-pointer">
-                                <Film className="w-3 h-3" /> {item.project.title}
-                              </span>
-                            </Link>
+                            <span className="inline-flex items-center gap-1 mt-2 text-xs text-primary">
+                              <Film className="w-3 h-3" /> {item.project.title}
+                            </span>
                           </div>
+                          </Link>
                         </div>
                       </div>
                     </div>
