@@ -322,7 +322,6 @@ function MovieSection({ project, items, isOwn, onOpenUpload, onDelete, onLightbo
   for (const c of characters) charMap.set(c.id, c);
 
   const byChar = new Map<number | null, PortfolioItemData[]>();
-  for (const c of characters) byChar.set(c.id, []);
 
   for (const item of items) {
     const key = item.characterId ?? null;

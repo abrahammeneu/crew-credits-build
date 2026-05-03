@@ -164,6 +164,33 @@ export default function TheaterPage() {
     return true;
   });
 
+  const [galleryFolderKey, setGalleryFolderKey] = useState<string | null>(null);
+
+  type GalleryFolder = { key: string; name: string; label: string; items: GalleryItem[] };
+
+  const galleryFolders = useMemo<GalleryFolder[]>(() => {
+    const charFolders = new Map<number, GalleryFolder>();
+    const seqFolders = new Map<string, GalleryFolder>();
+    const generalItems: GalleryItem[] = [];
+    for (const item of gallery) {
+      if (item.character) {
+        const cid = item.character.id;
+        if (!charFolders.has(cid)) charFolders.set(cid, { key: `char:${cid}`, name: item.character.name, label: "Character", items: [] });
+        charFolders.get(cid)!.items.push(item);
+      } else if (item.sequenceName) {
+        if (!seqFolders.has(item.sequenceName)) seqFolders.set(item.sequenceName, { key: `seq:${item.sequenceName}`, name: item.sequenceName, label: "Sequence", items: [] });
+        seqFolders.get(item.sequenceName)!.items.push(item);
+      } else {
+        generalItems.push(item);
+      }
+    }
+    const result: GalleryFolder[] = [...charFolders.values(), ...seqFolders.values()];
+    if (generalItems.length > 0) result.push({ key: "general", name: "General Artwork", label: "Artwork", items: generalItems });
+    return result;
+  }, [gallery]);
+
+  const activeFolder = galleryFolderKey ? galleryFolders.find(f => f.key === galleryFolderKey) ?? null : null;
+
   const scroll = useCallback((timestamp: number) => {
     if (!scrollContainerRef.current) return;
     if (lastTimeRef.current === 0) lastTimeRef.current = timestamp;
@@ -273,115 +300,110 @@ export default function TheaterPage() {
       {/* ── Gallery view ── */}
       {activeView === "gallery" ? (
         <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
-          {/* Filter bar */}
-          <div className="px-8 py-4 border-b border-white/5 space-y-3">
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                onClick={() => { setCategoryFilter(null); setCharacterFilter(null); }}
-                className={`text-[10px] px-3 py-1 rounded-full border transition-all uppercase tracking-wider ${
-                  !categoryFilter && !characterFilter
-                    ? "border-yellow-500 text-yellow-400 bg-yellow-500/10"
-                    : "border-white/15 text-white/35 hover:border-white/30 hover:text-white/60"
-                }`}
-              >
-                All
-              </button>
-              {galleryCategories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => { setCategoryFilter(cat === categoryFilter ? null : cat); setCharacterFilter(null); }}
-                  className={`text-[10px] px-3 py-1 rounded-full border transition-all uppercase tracking-wider ${
-                    categoryFilter === cat
-                      ? "border-yellow-500 text-yellow-400 bg-yellow-500/10"
-                      : "border-white/15 text-white/35 hover:border-white/30 hover:text-white/60"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+          {galleryLoading ? (
+            <div className="flex items-center justify-center py-32">
+              <div className="w-6 h-6 border-2 border-yellow-500 border-t-transparent rounded-full animate-spin" />
             </div>
-            {galleryCharacters.length > 0 && (
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[9px] text-white/25 uppercase tracking-widest mr-1">Character:</span>
-                {galleryCharacters.map((char) => (
-                  <button
-                    key={char.id}
-                    onClick={() => setCharacterFilter(characterFilter === char.id ? null : char.id)}
-                    className={`text-[10px] px-2.5 py-0.5 rounded-full border transition-all ${
-                      characterFilter === char.id
-                        ? "border-yellow-500/60 text-yellow-400/80 bg-yellow-500/5"
-                        : "border-white/10 text-white/30 hover:border-white/25 hover:text-white/50"
-                    }`}
-                  >
-                    {char.name}
-                  </button>
-                ))}
+          ) : gallery.length === 0 ? (
+            <div className="text-center py-32">
+              <ImageIcon className="w-10 h-10 text-white/10 mx-auto mb-4" />
+              <p className="text-white/25 text-sm">No artwork has been uploaded for this project yet.</p>
+              <p className="text-white/15 text-xs mt-2">Artists can upload work from their profile page.</p>
+            </div>
+          ) : activeFolder ? (
+            /* ── Inside a folder ── */
+            <div>
+              {/* Breadcrumb */}
+              <div className="px-8 py-4 flex items-center gap-3 border-b border-white/5">
+                <button
+                  onClick={() => setGalleryFolderKey(null)}
+                  className="flex items-center gap-1.5 text-[10px] text-white/40 hover:text-yellow-400 transition-colors uppercase tracking-widest"
+                >
+                  <ArrowLeft className="w-3 h-3" />
+                  All Folders
+                </button>
+                <span className="text-white/15 text-xs">/</span>
+                <span className="text-[10px] text-yellow-400/80 uppercase tracking-widest">{activeFolder.name}</span>
+                <span className="ml-auto text-[9px] text-white/20 uppercase tracking-widest">
+                  {activeFolder.items.length} work{activeFolder.items.length !== 1 ? "s" : ""}
+                </span>
               </div>
-            )}
-          </div>
-
-          {/* Grid */}
-          <div className="p-6">
-            {galleryLoading ? (
-              <div className="flex items-center justify-center py-24">
-                <div className="w-6 h-6 border-2 border-yellow-500 border-t-transparent rounded-full animate-spin" />
-              </div>
-            ) : filteredGallery.length === 0 ? (
-              <div className="text-center py-24">
-                <ImageIcon className="w-10 h-10 text-white/10 mx-auto mb-4" />
-                <p className="text-white/25 text-sm">
-                  {gallery.length === 0
-                    ? "No artwork has been uploaded for this project yet."
-                    : "No artwork matches the current filter."}
-                </p>
-                {gallery.length === 0 && (
-                  <p className="text-white/15 text-xs mt-2">Artists can upload work from their profile page.</p>
-                )}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                {filteredGallery.map((item) => (
+              {/* Items grid */}
+              <div className="p-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {activeFolder.items.map((item) => (
                   <button
                     key={item.id}
                     className="relative group aspect-[4/3] overflow-hidden rounded bg-white/5 border border-white/[0.08] hover:border-yellow-500/40 transition-all"
                     onClick={() => setSelectedItem(item)}
                   >
-                    <img
-                      src={getThumb(item)}
-                      alt={item.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                    <img src={getThumb(item)} alt={item.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                     <div className="absolute bottom-0 left-0 right-0 p-2.5 translate-y-1 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all">
-                      <p className="text-white text-[11px] font-medium truncate" style={{ fontFamily: "Georgia, serif" }}>
-                        {item.title}
-                      </p>
+                      <p className="text-white text-[11px] font-medium truncate" style={{ fontFamily: "Georgia, serif" }}>{item.title}</p>
                       <p className="text-white/55 text-[9px] truncate mt-0.5">{item.user.name}</p>
                     </div>
-                    {item.isFeatured && (
-                      <div className="absolute top-2 left-2 w-1.5 h-1.5 rounded-full bg-yellow-500" />
-                    )}
+                    {item.isFeatured && <div className="absolute top-2 left-2 w-1.5 h-1.5 rounded-full bg-yellow-500" />}
                     {item.category && (
                       <div className="absolute top-2 right-2 text-[8px] px-1.5 py-0.5 rounded bg-black/60 text-white/60 border border-white/10 uppercase tracking-wider">
                         {item.category}
                       </div>
                     )}
-                    {item.character && (
-                      <div className="absolute bottom-2 right-2 text-[8px] px-1.5 py-0.5 rounded bg-yellow-900/60 text-yellow-300/80 border border-yellow-500/20 max-w-[60%] truncate opacity-0 group-hover:opacity-100 transition-opacity">
-                        {item.character.name}
-                      </div>
-                    )}
                   </button>
                 ))}
               </div>
-            )}
-          </div>
-
-          <div className="py-4 text-center">
-            <p className="text-white/15 text-[10px] tracking-widest uppercase">
-              {filteredGallery.length} work{filteredGallery.length !== 1 ? "s" : ""}
-            </p>
-          </div>
+            </div>
+          ) : (
+            /* ── Folder overview ── */
+            <div className="p-8">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {galleryFolders.map((folder) => {
+                  const thumbs = folder.items.slice(0, 4).map(getThumb);
+                  return (
+                    <button
+                      key={folder.key}
+                      onClick={() => setGalleryFolderKey(folder.key)}
+                      className="group text-left rounded-xl overflow-hidden bg-white/[0.04] border border-white/[0.07] hover:border-yellow-500/35 hover:bg-white/[0.07] transition-all"
+                    >
+                      {/* Thumbnail mosaic */}
+                      <div className="aspect-[4/3] relative overflow-hidden bg-black/40">
+                        {thumbs.length === 1 ? (
+                          <img src={thumbs[0]} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        ) : (
+                          <div className="grid grid-cols-2 gap-px h-full">
+                            {[0, 1, 2, 3].map((i) => (
+                              <div key={i} className="overflow-hidden bg-black/30">
+                                {thumbs[i] ? (
+                                  <img src={thumbs[i]} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                ) : (
+                                  <div className="w-full h-full bg-white/5" />
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {/* folder type badge */}
+                        <div className="absolute top-2 left-2 text-[8px] px-1.5 py-0.5 rounded bg-black/70 text-white/50 border border-white/10 uppercase tracking-wider">
+                          {folder.label}
+                        </div>
+                      </div>
+                      {/* Folder info */}
+                      <div className="px-3 py-2.5">
+                        <p
+                          className="text-sm font-semibold text-white/90 group-hover:text-yellow-300 transition-colors truncate"
+                          style={{ fontFamily: "Georgia, serif" }}
+                        >
+                          {folder.name}
+                        </p>
+                        <p className="text-[10px] text-white/30 mt-0.5">
+                          {folder.items.length} work{folder.items.length !== 1 ? "s" : ""}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         /* ── Credits + Map views ── */
