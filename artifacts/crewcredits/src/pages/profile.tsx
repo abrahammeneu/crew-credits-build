@@ -48,6 +48,11 @@ type PortfolioItemData = {
   viewCount: number;
   likeCount: number;
   createdAt: string;
+  sceneName?: string | null;
+  shotCode?: string | null;
+  sequenceName?: string | null;
+  filmMinute?: number | null;
+  characterId?: number | null;
   project?: { id: number; title: string; releaseYear: number | null; studio: string | null } | null;
 };
 
@@ -181,6 +186,11 @@ function PortfolioCard({
           <p className="text-white font-semibold text-sm truncate">{item.title}</p>
           {item.project && (
             <p className="text-white/50 text-xs truncate">{item.project.title}</p>
+          )}
+          {(item.sceneName || item.shotCode) && (
+            <p className="text-primary/80 text-[10px] truncate mt-0.5">
+              {[item.sceneName, item.shotCode].filter(Boolean).join(" · ")}
+            </p>
           )}
           <div className="flex items-center gap-3 mt-2 text-white/60 text-xs">
             <span className="flex items-center gap-1"><Eye className="w-3 h-3" />{item.viewCount.toLocaleString()}</span>

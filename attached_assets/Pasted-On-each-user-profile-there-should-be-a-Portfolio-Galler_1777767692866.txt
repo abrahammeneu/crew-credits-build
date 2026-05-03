@@ -1,0 +1,48 @@
+On each user profile, there should be a Portfolio / Gallery section where artists can easily upload multiple images or videos.
+
+When uploading their work, the artist should be able to tag each piece to a specific movie, TV show, game, or project. From there, they should also be able to connect the work to a more specific category, such as:
+
+Character
+Environment
+Prop
+Sequence
+Shot
+Scene
+Costume
+Concept art
+Modeling
+Texturing
+Lighting
+Animation
+VFX
+Compositing
+Matte painting
+
+For example, if an artist uploads a character model, they could tag it to a specific film and then link it to the character it belongs to. If another artist created the concept art for that same character, they could also be tagged or invited to contribute.
+
+When users search for a movie, they would not only see the traditional credit roll, but also a visual gallery of all the artwork that has been uploaded and tagged to that movie.
+
+This means that every movie page could include:
+
+1. Official or community-created credit roll
+A structured list of artists and contributors connected to the project.
+
+2. Movie artwork gallery
+A visual gallery showing all uploaded images and videos related to that movie.
+
+3. Organized categories
+Users could filter the gallery by character, environment, sequence, scene, prop, department, or type of work.
+
+4. Contribution details
+When someone clicks on an image or video, they can see who contributed to that specific asset, shot, sequence, character, or environment.
+
+5. Artist profile connection
+Each artwork links back to the artist’s profile, allowing visitors to discover the person behind the work and explore their personal portfolio.
+
+A more polished product description could be:
+
+The platform would allow artists to upload portfolio images and videos directly to their profile and tag each piece to a specific film, game, character, sequence, environment, or scene. Once tagged, that artwork would automatically appear on the corresponding movie or project page.
+
+When a visitor clicks on a movie title, they would see more than just a credit list. They would also be able to explore a visual gallery of all the artwork connected to that movie, organized by characters, environments, props, sequences, and production departments.
+
+This would create a more visual and transparent credit system, where users can see not only who worked on a project, but exactly what they contributed. For artists, it becomes a stronger portfolio and professional showcase. For fans, recruiters, studios, and other artists, it becomes an easy way to discover the creative work behind a film or game.

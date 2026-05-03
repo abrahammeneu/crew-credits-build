@@ -30,5 +30,15 @@ export interface PortfolioItem {
   viewCount: number;
   likeCount: number;
   createdAt: string;
+  /** @nullable */
+  characterId?: number | null;
+  /** @nullable */
+  sceneName?: string | null;
+  /** @nullable */
+  shotCode?: string | null;
+  /** @nullable */
+  sequenceName?: string | null;
+  /** @nullable */
+  filmMinute?: number | null;
   project?: PortfolioProject | null;
 }

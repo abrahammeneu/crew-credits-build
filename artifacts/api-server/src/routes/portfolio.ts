@@ -18,6 +18,10 @@ const CreatePortfolioItemBody = z.object({
   projectId: z.number().int().optional(),
   characterId: z.number().int().optional(),
   tags: z.array(z.string()).optional(),
+  sceneName: z.string().optional(),
+  shotCode: z.string().optional(),
+  filmMinute: z.number().int().optional(),
+  sequenceName: z.string().optional(),
   isFeatured: z.boolean().optional().default(false),
 });
 
@@ -43,6 +47,10 @@ function toPortfolioDto(
     afterUrl: item.afterUrl ?? null,
     thumbnailUrl: item.thumbnailUrl ?? null,
     tags: item.tags ?? [],
+    sceneName: item.sceneName ?? null,
+    shotCode: item.shotCode ?? null,
+    filmMinute: item.filmMinute ?? null,
+    sequenceName: item.sequenceName ?? null,
     isFeatured: item.isFeatured,
     viewCount: item.viewCount,
     likeCount: item.likeCount,
@@ -104,6 +112,10 @@ router.post("/portfolio", requireAuth, async (req, res): Promise<void> => {
       projectId: parsed.data.projectId ?? null,
       characterId: parsed.data.characterId ?? null,
       tags: parsed.data.tags ?? [],
+      sceneName: parsed.data.sceneName ?? null,
+      shotCode: parsed.data.shotCode ?? null,
+      filmMinute: parsed.data.filmMinute ?? null,
+      sequenceName: parsed.data.sequenceName ?? null,
       isFeatured: parsed.data.isFeatured ?? false,
     })
     .returning();

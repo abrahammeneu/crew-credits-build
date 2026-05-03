@@ -5,4 +5,5 @@ export * from "./invites";
 export * from "./portfolio";
 export * from "./characters";
 export * from "./global_tags";
+export * from "./work_collaborators";
 export * from "./relations";

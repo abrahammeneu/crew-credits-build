@@ -22,6 +22,8 @@ const ITEM_TYPES = [
 
 type ItemType = "image" | "video" | "breakdown" | "personal";
 
+interface Collaborator { name: string; role: string }
+
 interface FileItem {
   id: string;
   file: File;
@@ -34,6 +36,11 @@ interface FileItem {
   characterId: number | null;
   tags: string[];
   description: string;
+  sceneName: string;
+  shotCode: string;
+  filmMinute: string;
+  sequenceName: string;
+  collaborators: Collaborator[];
   isFeatured: boolean;
   uploadedUrl: string | null;
   uploading: boolean;
@@ -230,6 +237,74 @@ function CharacterPicker({ projectId, characterId, onSelect }: {
   );
 }
 
+// ── Collaborators input ──
+function CollaboratorsInput({
+  collaborators,
+  onChange,
+}: {
+  collaborators: Collaborator[];
+  onChange: (c: Collaborator[]) => void;
+}) {
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("");
+  const cls = "bg-zinc-900 border border-border rounded px-2 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary/50 transition-colors";
+
+  function add() {
+    if (!name.trim() || !role.trim()) return;
+    onChange([...collaborators, { name: name.trim(), role: role.trim() }]);
+    setName("");
+    setRole("");
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <p className="text-[9px] text-muted-foreground/50 uppercase tracking-wider">Collaborators</p>
+      {collaborators.length > 0 && (
+        <div className="space-y-1">
+          {collaborators.map((c, i) => (
+            <div key={i} className="flex items-center gap-1.5 bg-zinc-900 rounded px-2 py-1 text-[10px]">
+              <span className="text-foreground truncate">{c.name}</span>
+              <span className="text-muted-foreground">—</span>
+              <span className="text-primary/80 flex-1 truncate">{c.role}</span>
+              <button
+                type="button"
+                onClick={() => onChange(collaborators.filter((_, j) => j !== i))}
+                className="text-muted-foreground hover:text-foreground shrink-0 transition-colors"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="flex gap-1">
+        <input
+          className={`${cls} flex-1 min-w-0`}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Name"
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
+        />
+        <input
+          className={`${cls} flex-1 min-w-0`}
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+          placeholder="Role"
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
+        />
+        <button
+          type="button"
+          onClick={add}
+          disabled={!name.trim() || !role.trim()}
+          className="px-1.5 border border-border rounded text-muted-foreground hover:text-foreground hover:border-primary/50 disabled:opacity-40 transition-colors shrink-0"
+        >
+          <Plus className="w-3 h-3" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ── Single item metadata card ──
 function ItemCard({ item, onChange, index, total }: {
   item: FileItem;
@@ -324,6 +399,47 @@ function ItemCard({ item, onChange, index, total }: {
             onSelect={(id) => onChange({ characterId: id })}
           />
         )}
+
+        {/* Production Details (only when project selected) */}
+        {item.projectId && (
+          <div className="space-y-1.5">
+            <p className="text-[9px] text-muted-foreground/50 uppercase tracking-wider">Production Details</p>
+            <div className="grid grid-cols-2 gap-1.5">
+              <input
+                className={inputCls}
+                value={item.sceneName}
+                onChange={(e) => onChange({ sceneName: e.target.value })}
+                placeholder="Scene name"
+              />
+              <input
+                className={inputCls}
+                value={item.shotCode}
+                onChange={(e) => onChange({ shotCode: e.target.value })}
+                placeholder="Shot code"
+              />
+              <input
+                className={inputCls}
+                value={item.sequenceName}
+                onChange={(e) => onChange({ sequenceName: e.target.value })}
+                placeholder="Sequence"
+              />
+              <input
+                className={inputCls}
+                type="number"
+                min={0}
+                value={item.filmMinute}
+                onChange={(e) => onChange({ filmMinute: e.target.value })}
+                placeholder="Film minute"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Collaborators */}
+        <CollaboratorsInput
+          collaborators={item.collaborators}
+          onChange={(collaborators) => onChange({ collaborators })}
+        />
 
         {/* Tags */}
         <TagInput tags={item.tags} onChange={(tags) => onChange({ tags })} />
@@ -438,6 +554,11 @@ export default function UploadModal({ onClose, onComplete, authToken }: Props) {
       characterId: null,
       tags: [],
       description: "",
+      sceneName: "",
+      shotCode: "",
+      filmMinute: "",
+      sequenceName: "",
+      collaborators: [],
       isFeatured: false,
       uploadedUrl: null,
       uploading: false,
@@ -506,6 +627,10 @@ export default function UploadModal({ onClose, onComplete, authToken }: Props) {
           characterId: item.characterId ?? undefined,
           tags: item.tags,
           description: item.description || undefined,
+          sceneName: item.sceneName || undefined,
+          shotCode: item.shotCode || undefined,
+          filmMinute: item.filmMinute ? parseInt(item.filmMinute, 10) : undefined,
+          sequenceName: item.sequenceName || undefined,
           isFeatured: item.isFeatured,
         };
 
@@ -519,9 +644,17 @@ export default function UploadModal({ onClose, onComplete, authToken }: Props) {
         });
 
         if (res.ok) {
+          const created = await res.json();
           count++;
           setDone(count);
           patchItem(item.id, { uploadedUrl: mediaUrl ?? "saved" });
+          for (const c of item.collaborators) {
+            await fetch(`/api/portfolio/${created.id}/collaborators`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+              body: JSON.stringify({ collaboratorName: c.name, collaboratorRole: c.role }),
+            }).catch(() => {});
+          }
         } else {
           patchItem(item.id, { error: "Failed to save" });
         }

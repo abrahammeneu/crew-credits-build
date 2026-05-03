@@ -608,6 +608,11 @@ export const GetUserPortfolioResponseItem = zod.object({
   viewCount: zod.number(),
   likeCount: zod.number(),
   createdAt: zod.string(),
+  characterId: zod.number().nullish(),
+  sceneName: zod.string().nullish(),
+  shotCode: zod.string().nullish(),
+  sequenceName: zod.string().nullish(),
+  filmMinute: zod.number().nullish(),
   project: zod
     .object({
       id: zod.number(),
@@ -633,6 +638,11 @@ export const CreatePortfolioItemBody = zod.object({
   projectId: zod.number().optional(),
   tags: zod.array(zod.string()).optional(),
   isFeatured: zod.boolean().optional(),
+  characterId: zod.number().optional(),
+  sceneName: zod.string().optional(),
+  shotCode: zod.string().optional(),
+  sequenceName: zod.string().optional(),
+  filmMinute: zod.number().optional(),
 });
 
 /**
@@ -653,6 +663,11 @@ export const UpdatePortfolioItemBody = zod.object({
   projectId: zod.number().optional(),
   tags: zod.array(zod.string()).optional(),
   isFeatured: zod.boolean().optional(),
+  characterId: zod.number().optional(),
+  sceneName: zod.string().optional(),
+  shotCode: zod.string().optional(),
+  sequenceName: zod.string().optional(),
+  filmMinute: zod.number().optional(),
 });
 
 export const UpdatePortfolioItemResponse = zod.object({
@@ -671,6 +686,11 @@ export const UpdatePortfolioItemResponse = zod.object({
   viewCount: zod.number(),
   likeCount: zod.number(),
   createdAt: zod.string(),
+  characterId: zod.number().nullish(),
+  sceneName: zod.string().nullish(),
+  shotCode: zod.string().nullish(),
+  sequenceName: zod.string().nullish(),
+  filmMinute: zod.number().nullish(),
   project: zod
     .object({
       id: zod.number(),
@@ -689,6 +709,121 @@ export const DeletePortfolioItemParams = zod.object({
 });
 
 export const DeletePortfolioItemResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary Get artwork gallery for a project
+ */
+export const GetProjectGalleryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProjectGalleryQueryParams = zod.object({
+  category: zod.coerce.string().optional(),
+  characterId: zod.coerce.number().optional(),
+  type: zod.coerce.string().optional(),
+});
+
+export const GetProjectGalleryResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  type: zod.enum(["image", "video", "breakdown", "personal"]),
+  category: zod.string().nullish(),
+  mediaUrl: zod.string().nullish(),
+  thumbnailUrl: zod.string().nullish(),
+  beforeUrl: zod.string().nullish(),
+  afterUrl: zod.string().nullish(),
+  tags: zod.array(zod.string()),
+  sceneName: zod.string().nullish(),
+  shotCode: zod.string().nullish(),
+  filmMinute: zod.number().nullish(),
+  sequenceName: zod.string().nullish(),
+  isFeatured: zod.boolean(),
+  viewCount: zod.number(),
+  likeCount: zod.number(),
+  createdAt: zod.string(),
+  user: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    specialty: zod.string().nullish(),
+    isVerified: zod.boolean(),
+  }),
+  character: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      species: zod.string().nullish(),
+      role: zod.string().nullish(),
+    })
+    .nullish(),
+  collaborators: zod.array(
+    zod.object({
+      id: zod.number(),
+      collaboratorName: zod.string(),
+      collaboratorRole: zod.string(),
+      collaboratorUserId: zod.number().nullish(),
+      user: zod
+        .object({
+          id: zod.number().optional(),
+          name: zod.string().optional(),
+          specialty: zod.string().nullish(),
+        })
+        .nullish(),
+    }),
+  ),
+});
+export const GetProjectGalleryResponse = zod.array(
+  GetProjectGalleryResponseItem,
+);
+
+/**
+ * @summary Get collaborators for a portfolio item
+ */
+export const GetPortfolioCollaboratorsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetPortfolioCollaboratorsResponseItem = zod.object({
+  id: zod.number(),
+  collaboratorName: zod.string(),
+  collaboratorRole: zod.string(),
+  collaboratorUserId: zod.number().nullish(),
+  user: zod
+    .object({
+      id: zod.number().optional(),
+      name: zod.string().optional(),
+      specialty: zod.string().nullish(),
+    })
+    .nullish(),
+});
+export const GetPortfolioCollaboratorsResponse = zod.array(
+  GetPortfolioCollaboratorsResponseItem,
+);
+
+/**
+ * @summary Add a collaborator to a portfolio item
+ */
+export const AddCollaboratorParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AddCollaboratorBody = zod.object({
+  collaboratorName: zod.string(),
+  collaboratorRole: zod.string(),
+  collaboratorUserId: zod.number().optional(),
+});
+
+/**
+ * @summary Remove a collaborator from a portfolio item
+ */
+export const DeleteCollaboratorParams = zod.object({
+  id: zod.coerce.number(),
+  collabId: zod.coerce.number(),
+});
+
+export const DeleteCollaboratorResponse = zod.object({
   success: zod.boolean(),
 });
 

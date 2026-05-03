@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./addCollaboratorBody";
 export * from "./authResponse";
 export * from "./character";
 export * from "./createCreditBody";
@@ -24,6 +25,11 @@ export * from "./errorResponse";
 export * from "./featuredProject";
 export * from "./feedItem";
 export * from "./feedItemVerificationStatus";
+export * from "./galleryCharacter";
+export * from "./galleryItem";
+export * from "./galleryItemType";
+export * from "./galleryUser";
+export * from "./getProjectGalleryParams";
 export * from "./healthStatus";
 export * from "./invite";
 export * from "./inviteStatus";
@@ -48,3 +54,5 @@ export * from "./updateProfileBody";
 export * from "./user";
 export * from "./userWithCredits";
 export * from "./validateInviteBody";
+export * from "./workCollaborator";
+export * from "./workCollaboratorUser";

@@ -17,6 +17,7 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AddCollaboratorBody,
   AuthResponse,
   Character,
   CreateCreditBody,
@@ -28,6 +29,8 @@ import type {
   ErrorResponse,
   FeaturedProject,
   FeedItem,
+  GalleryItem,
+  GetProjectGalleryParams,
   HealthStatus,
   Invite,
   ListCreditsParams,
@@ -47,6 +50,7 @@ import type {
   User,
   UserWithCredits,
   ValidateInviteBody,
+  WorkCollaborator,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -2464,6 +2468,377 @@ export const useDeletePortfolioItem = <
   TContext
 > => {
   return useMutation(getDeletePortfolioItemMutationOptions(options));
+};
+
+/**
+ * @summary Get artwork gallery for a project
+ */
+export const getGetProjectGalleryUrl = (
+  id: number,
+  params?: GetProjectGalleryParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/projects/${id}/gallery?${stringifiedParams}`
+    : `/api/projects/${id}/gallery`;
+};
+
+export const getProjectGallery = async (
+  id: number,
+  params?: GetProjectGalleryParams,
+  options?: RequestInit,
+): Promise<GalleryItem[]> => {
+  return customFetch<GalleryItem[]>(getGetProjectGalleryUrl(id, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetProjectGalleryQueryKey = (
+  id: number,
+  params?: GetProjectGalleryParams,
+) => {
+  return [`/api/projects/${id}/gallery`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetProjectGalleryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProjectGallery>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: GetProjectGalleryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProjectGallery>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetProjectGalleryQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getProjectGallery>>
+  > = ({ signal }) =>
+    getProjectGallery(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProjectGallery>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProjectGalleryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProjectGallery>>
+>;
+export type GetProjectGalleryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get artwork gallery for a project
+ */
+
+export function useGetProjectGallery<
+  TData = Awaited<ReturnType<typeof getProjectGallery>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: GetProjectGalleryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProjectGallery>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProjectGalleryQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get collaborators for a portfolio item
+ */
+export const getGetPortfolioCollaboratorsUrl = (id: number) => {
+  return `/api/portfolio/${id}/collaborators`;
+};
+
+export const getPortfolioCollaborators = async (
+  id: number,
+  options?: RequestInit,
+): Promise<WorkCollaborator[]> => {
+  return customFetch<WorkCollaborator[]>(getGetPortfolioCollaboratorsUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPortfolioCollaboratorsQueryKey = (id: number) => {
+  return [`/api/portfolio/${id}/collaborators`] as const;
+};
+
+export const getGetPortfolioCollaboratorsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPortfolioCollaborators>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPortfolioCollaborators>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetPortfolioCollaboratorsQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPortfolioCollaborators>>
+  > = ({ signal }) =>
+    getPortfolioCollaborators(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPortfolioCollaborators>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPortfolioCollaboratorsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPortfolioCollaborators>>
+>;
+export type GetPortfolioCollaboratorsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get collaborators for a portfolio item
+ */
+
+export function useGetPortfolioCollaborators<
+  TData = Awaited<ReturnType<typeof getPortfolioCollaborators>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPortfolioCollaborators>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPortfolioCollaboratorsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add a collaborator to a portfolio item
+ */
+export const getAddCollaboratorUrl = (id: number) => {
+  return `/api/portfolio/${id}/collaborators`;
+};
+
+export const addCollaborator = async (
+  id: number,
+  addCollaboratorBody: AddCollaboratorBody,
+  options?: RequestInit,
+): Promise<WorkCollaborator> => {
+  return customFetch<WorkCollaborator>(getAddCollaboratorUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(addCollaboratorBody),
+  });
+};
+
+export const getAddCollaboratorMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addCollaborator>>,
+    TError,
+    { id: number; data: BodyType<AddCollaboratorBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addCollaborator>>,
+  TError,
+  { id: number; data: BodyType<AddCollaboratorBody> },
+  TContext
+> => {
+  const mutationKey = ["addCollaborator"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addCollaborator>>,
+    { id: number; data: BodyType<AddCollaboratorBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return addCollaborator(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddCollaboratorMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addCollaborator>>
+>;
+export type AddCollaboratorMutationBody = BodyType<AddCollaboratorBody>;
+export type AddCollaboratorMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Add a collaborator to a portfolio item
+ */
+export const useAddCollaborator = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addCollaborator>>,
+    TError,
+    { id: number; data: BodyType<AddCollaboratorBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addCollaborator>>,
+  TError,
+  { id: number; data: BodyType<AddCollaboratorBody> },
+  TContext
+> => {
+  return useMutation(getAddCollaboratorMutationOptions(options));
+};
+
+/**
+ * @summary Remove a collaborator from a portfolio item
+ */
+export const getDeleteCollaboratorUrl = (id: number, collabId: number) => {
+  return `/api/portfolio/${id}/collaborators/${collabId}`;
+};
+
+export const deleteCollaborator = async (
+  id: number,
+  collabId: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getDeleteCollaboratorUrl(id, collabId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteCollaboratorMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCollaborator>>,
+    TError,
+    { id: number; collabId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCollaborator>>,
+  TError,
+  { id: number; collabId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteCollaborator"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCollaborator>>,
+    { id: number; collabId: number }
+  > = (props) => {
+    const { id, collabId } = props ?? {};
+
+    return deleteCollaborator(id, collabId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCollaboratorMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCollaborator>>
+>;
+
+export type DeleteCollaboratorMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Remove a collaborator from a portfolio item
+ */
+export const useDeleteCollaborator = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCollaborator>>,
+    TError,
+    { id: number; collabId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCollaborator>>,
+  TError,
+  { id: number; collabId: number },
+  TContext
+> => {
+  return useMutation(getDeleteCollaboratorMutationOptions(options));
 };
 
 /**

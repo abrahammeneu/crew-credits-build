@@ -591,6 +591,107 @@ paths:
               schema:
                 $ref: "#/components/schemas/SuccessResponse"
 
+  /projects/{id}/gallery:
+    get:
+      operationId: getProjectGallery
+      tags: [projects]
+      summary: Get artwork gallery for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: characterId
+          in: query
+          schema:
+            type: integer
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Gallery items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GalleryItem"
+
+  /portfolio/{id}/collaborators:
+    get:
+      operationId: getPortfolioCollaborators
+      tags: [users]
+      summary: Get collaborators for a portfolio item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Collaborators
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkCollaborator"
+    post:
+      operationId: addCollaborator
+      tags: [users]
+      summary: Add a collaborator to a portfolio item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddCollaboratorBody"
+      responses:
+        "201":
+          description: Collaborator added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkCollaborator"
+
+  /portfolio/{id}/collaborators/{collabId}:
+    delete:
+      operationId: deleteCollaborator
+      tags: [users]
+      summary: Remove a collaborator from a portfolio item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: collabId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
   /connections/recommended:
     get:
       operationId: getRecommendedConnections
@@ -1172,6 +1273,16 @@ components:
           type: integer
         createdAt:
           type: string
+        characterId:
+          type: ["integer", "null"]
+        sceneName:
+          type: ["string", "null"]
+        shotCode:
+          type: ["string", "null"]
+        sequenceName:
+          type: ["string", "null"]
+        filmMinute:
+          type: ["integer", "null"]
         project:
           nullable: true
           $ref: "#/components/schemas/PortfolioProject"
@@ -1212,6 +1323,16 @@ components:
             type: string
         isFeatured:
           type: boolean
+        characterId:
+          type: integer
+        sceneName:
+          type: string
+        shotCode:
+          type: string
+        sequenceName:
+          type: string
+        filmMinute:
+          type: integer
       required:
         - title
 
@@ -1241,6 +1362,16 @@ components:
             type: string
         isFeatured:
           type: boolean
+        characterId:
+          type: integer
+        sceneName:
+          type: string
+        shotCode:
+          type: string
+        sequenceName:
+          type: string
+        filmMinute:
+          type: integer
 
     # Feed
     FeedItem:
@@ -1294,3 +1425,136 @@ components:
         - totalProjects
         - totalCredits
         - verifiedCredits
+
+    WorkCollaborator:
+      type: object
+      properties:
+        id:
+          type: integer
+        collaboratorName:
+          type: string
+        collaboratorRole:
+          type: string
+        collaboratorUserId:
+          type: ["integer", "null"]
+        user:
+          nullable: true
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            specialty:
+              type: ["string", "null"]
+      required:
+        - id
+        - collaboratorName
+        - collaboratorRole
+
+    AddCollaboratorBody:
+      type: object
+      properties:
+        collaboratorName:
+          type: string
+        collaboratorRole:
+          type: string
+        collaboratorUserId:
+          type: integer
+      required:
+        - collaboratorName
+        - collaboratorRole
+
+    GalleryUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        specialty:
+          type: ["string", "null"]
+        isVerified:
+          type: boolean
+      required:
+        - id
+        - name
+        - isVerified
+
+    GalleryCharacter:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        species:
+          type: ["string", "null"]
+        role:
+          type: ["string", "null"]
+      required:
+        - id
+        - name
+
+    GalleryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [image, video, breakdown, personal]
+        category:
+          type: ["string", "null"]
+        mediaUrl:
+          type: ["string", "null"]
+        thumbnailUrl:
+          type: ["string", "null"]
+        beforeUrl:
+          type: ["string", "null"]
+        afterUrl:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        sceneName:
+          type: ["string", "null"]
+        shotCode:
+          type: ["string", "null"]
+        filmMinute:
+          type: ["integer", "null"]
+        sequenceName:
+          type: ["string", "null"]
+        isFeatured:
+          type: boolean
+        viewCount:
+          type: integer
+        likeCount:
+          type: integer
+        createdAt:
+          type: string
+        user:
+          $ref: "#/components/schemas/GalleryUser"
+        character:
+          nullable: true
+          $ref: "#/components/schemas/GalleryCharacter"
+        collaborators:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkCollaborator"
+      required:
+        - id
+        - title
+        - type
+        - isFeatured
+        - viewCount
+        - likeCount
+        - createdAt
+        - tags
+        - user
+        - collaborators

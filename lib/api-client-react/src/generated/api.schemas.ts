@@ -339,6 +339,16 @@ export interface PortfolioItem {
   viewCount: number;
   likeCount: number;
   createdAt: string;
+  /** @nullable */
+  characterId?: number | null;
+  /** @nullable */
+  sceneName?: string | null;
+  /** @nullable */
+  shotCode?: string | null;
+  /** @nullable */
+  sequenceName?: string | null;
+  /** @nullable */
+  filmMinute?: number | null;
   project?: PortfolioProject | null;
 }
 
@@ -363,6 +373,11 @@ export interface CreatePortfolioItemBody {
   projectId?: number;
   tags?: string[];
   isFeatured?: boolean;
+  characterId?: number;
+  sceneName?: string;
+  shotCode?: string;
+  sequenceName?: string;
+  filmMinute?: number;
 }
 
 export type UpdatePortfolioItemBodyType =
@@ -386,6 +401,11 @@ export interface UpdatePortfolioItemBody {
   projectId?: number;
   tags?: string[];
   isFeatured?: boolean;
+  characterId?: number;
+  sceneName?: string;
+  shotCode?: string;
+  sequenceName?: string;
+  filmMinute?: number;
 }
 
 export type FeedItemVerificationStatus =
@@ -418,6 +438,89 @@ export interface PlatformStats {
   verifiedCredits: number;
 }
 
+export type WorkCollaboratorUser = {
+  id?: number;
+  name?: string;
+  /** @nullable */
+  specialty?: string | null;
+} | null;
+
+export interface WorkCollaborator {
+  id: number;
+  collaboratorName: string;
+  collaboratorRole: string;
+  /** @nullable */
+  collaboratorUserId?: number | null;
+  user?: WorkCollaboratorUser;
+}
+
+export interface AddCollaboratorBody {
+  collaboratorName: string;
+  collaboratorRole: string;
+  collaboratorUserId?: number;
+}
+
+export interface GalleryUser {
+  id: number;
+  name: string;
+  /** @nullable */
+  specialty?: string | null;
+  isVerified: boolean;
+}
+
+export interface GalleryCharacter {
+  id: number;
+  name: string;
+  /** @nullable */
+  species?: string | null;
+  /** @nullable */
+  role?: string | null;
+}
+
+export type GalleryItemType =
+  (typeof GalleryItemType)[keyof typeof GalleryItemType];
+
+export const GalleryItemType = {
+  image: "image",
+  video: "video",
+  breakdown: "breakdown",
+  personal: "personal",
+} as const;
+
+export interface GalleryItem {
+  id: number;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  type: GalleryItemType;
+  /** @nullable */
+  category?: string | null;
+  /** @nullable */
+  mediaUrl?: string | null;
+  /** @nullable */
+  thumbnailUrl?: string | null;
+  /** @nullable */
+  beforeUrl?: string | null;
+  /** @nullable */
+  afterUrl?: string | null;
+  tags: string[];
+  /** @nullable */
+  sceneName?: string | null;
+  /** @nullable */
+  shotCode?: string | null;
+  /** @nullable */
+  filmMinute?: number | null;
+  /** @nullable */
+  sequenceName?: string | null;
+  isFeatured: boolean;
+  viewCount: number;
+  likeCount: number;
+  createdAt: string;
+  user: GalleryUser;
+  character?: GalleryCharacter | null;
+  collaborators: WorkCollaborator[];
+}
+
 export type ListUsersParams = {
   q?: string;
   specialty?: string;
@@ -442,4 +545,10 @@ export const ListCreditsStatus = {
 
 export type SuggestTagsParams = {
   q?: string;
+};
+
+export type GetProjectGalleryParams = {
+  category?: string;
+  characterId?: number;
+  type?: string;
 };

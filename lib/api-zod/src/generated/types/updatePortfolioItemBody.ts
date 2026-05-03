@@ -18,4 +18,9 @@ export interface UpdatePortfolioItemBody {
   projectId?: number;
   tags?: string[];
   isFeatured?: boolean;
+  characterId?: number;
+  sceneName?: string;
+  shotCode?: string;
+  sequenceName?: string;
+  filmMinute?: number;
 }
