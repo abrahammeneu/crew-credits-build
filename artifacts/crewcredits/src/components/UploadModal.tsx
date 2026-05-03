@@ -51,6 +51,9 @@ interface Props {
   onClose: () => void;
   onComplete: (count: number) => void;
   authToken: string;
+  initialProjectId?: number | null;
+  initialProjectTitle?: string;
+  initialCharacterId?: number | null;
 }
 
 // ── Tag input with autocomplete ──
@@ -531,7 +534,7 @@ function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
 }
 
 // ── Main export ──
-export default function UploadModal({ onClose, onComplete, authToken }: Props) {
+export default function UploadModal({ onClose, onComplete, authToken, initialProjectId, initialProjectTitle, initialCharacterId }: Props) {
   const [step, setStep] = useState<"drop" | "tag">("drop");
   const [items, setItems] = useState<FileItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -549,9 +552,9 @@ export default function UploadModal({ onClose, onComplete, authToken }: Props) {
       title: f.name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "),
       type: f.type.startsWith("video/") ? "video" : "image",
       category: "",
-      projectId: null,
-      projectTitle: "",
-      characterId: null,
+      projectId: initialProjectId ?? null,
+      projectTitle: initialProjectTitle ?? "",
+      characterId: initialCharacterId ?? null,
       tags: [],
       description: "",
       sceneName: "",
